@@ -5,24 +5,27 @@
 <p align="center"><sub>**English** · [README_EN.md](./README_EN.md)</sub></p>
 
 <!-- badges -->
+[![TUST](https://img.shields.io/badge/天津科技大学-TUST-E85D1F)](https://www.tust.edu.cn/)
 [![License](https://img.shields.io/github/license/huanweide/tust-classroom)](LICENSE)
 [![CI](https://github.com/huanweide/tust-classroom/actions/workflows/ci.yml/badge.svg)](https://github.com/huanweide/tust-classroom/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/单元测试-102%20passed-brightgreen)](#-质量保障)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![零后端](https://img.shields.io/badge/部署-纯静态%20Pages-blue?logo=github)](https://huanweide.github.io/tust-classroom/)
-[![在线访问](https://img.shields.io/badge/手机直接打开-某高校-success)](https://huanweide.github.io/tust-classroom/)
+[![在线访问](https://img.shields.io/badge/手机直接打开-天津科技大学-success)](https://huanweide.github.io/tust-classroom/)
 <!-- /badges -->
 
-# 🏫 CampusFreeRoom · 高校空闲教室查询接入框架
+# 🏫 天津科技大学 · 空闲教室查询
 
-> **教务系统里明明有「哪些教室现在是空的」，但它被困在需要登录、只在校园网里、手机上看不了的网页深处** —— 本框架把这份数据搬出来，变成手机浏览器随开随查、可离线、零后端的静态站。
+<sub>CampusFreeRoom · TUST Classroom Availability</sub>
+
+> **教务系统里明明有「哪些教室现在是空的」，但它被困在需要登录、只在校园网里、手机上看不了的网页深处** —— 这个项目把天津科技大学（泰达 / 河西双校区）的空教室数据搬出来，变成手机浏览器随开随查、可离线、零后端的静态站。
 >
-> A framework that turns "which classrooms are free right now" out of login-walled campus portals into an offline, zero-backend static PWA.
+> 底层是一套可复用的采集流水线：换一所学校 = 加一个适配器文件。
 >
 > **自动流**：复用已登录浏览器 → 按 校区 → 教学楼 → 节次 翻数据 → SQLite 去重入库 → 按天分片导出 JSON → 发布到 Pages
 > `采集 → 去重 → 导出 → 发布`
 
-**已上线示例（某高校双校区）**：<https://huanweide.github.io/tust-classroom/>
+**天津科技大学（泰达 / 河西 双校区）已上线**：<https://huanweide.github.io/tust-classroom/>
 
 [30 秒看懂](#-30-秒看懂) · [解决什么](#-这个项目解决什么) · [特性](#-特性--features) · [快速开始](#-快速开始--quick-start) · [命令行](#-命令行速查) · [架构](#-架构--architecture) · [接入你的学校](#-接入你自己的学校) · [路线图](#-路线图--roadmap) · [质量保障](#-质量保障) · [贡献](#-贡献) · [License](#-license)
 
@@ -50,7 +53,7 @@ $ 手机浏览器打开 huanweide.github.io/tust-classroom/
   → 不需要校园网、不需要 VPN、不需要登录，断网也能看（Service Worker 缓存）
 ```
 
-一句话差别：**它不是「某校的空教室查询页面」，而是一条能把任意学校的教务数据变成离线站的流水线** —— 换一所学校的成本是**加一个适配器文件（约 150 行）**。
+一句话差别：**它不只是天科的空教室查询页，底层是一条能把任意学校教务数据变成离线站的流水线** —— 换一所学校的成本是**加一个适配器文件（约 150 行）**。
 
 ---
 
@@ -74,7 +77,7 @@ $ 手机浏览器打开 huanweide.github.io/tust-classroom/
 | 测试 | 基本没有 | 102 项单元测试 + 真实浏览器端到端 |
 | 契约校验 | 无 | `check` 命令提前查出适配器写漏了啥 |
 
-第一所支持的学校是**某高校**，双校区、13 节次、已上线运行。
+第一所支持的学校是**天津科技大学**，双校区、13 节次、已上线运行。
 
 ---
 
@@ -93,7 +96,7 @@ $ 手机浏览器打开 huanweide.github.io/tust-classroom/
 
 ## 🏫 快速开始 / Quick Start
 
-### 路线 A：我只是想查空教室（该校同学）
+### 路线 A：我只是想查空教室（天科同学）
 
 直接用这个网址，不用装任何东西：
 
@@ -142,14 +145,14 @@ $ python -m campusfree schools
 
 ID          学校                  节次    默认校区      教务系统
 ------------------------------------------------------------------------------------------
-your-school        某高校              13    校区 A        http://jwxt.example.edu.cn:46110
+your-school        天津科技大学              13    校区 A        http://jwxt.example.edu.cn:46110
 ```
 
 **`check` 示例输出（已脱敏）**：
 
 ```
 $ python -m campusfree check --school your-school
-体检对象：某高校
+体检对象：天津科技大学
   教务系统：http://jwxt.example.edu.cn:46110/student/teachingResources/freeClassroom/index
   节次数量：13
   默认校区：校区 A
@@ -259,7 +262,7 @@ python meta_only.py             # 写盘（每日 JSON 一概不碰）
 
 | ID | 学校 | 校区 | 节次 | 状态 |
 |----|------|------|------|------|
-| `your-school` | 某高校 | 校区 A + 校区 B | 13 | ✅ 官方适配器，已上线 [在线查询](https://huanweide.github.io/tust-classroom/) |
+| `tust` | 天津科技大学 | 泰达 + 河西 | 13 | ✅ 官方适配器，已上线 [在线查询](https://huanweide.github.io/tust-classroom/) |
 
 **你的学校不在这？** 看下面，约 30 分钟，欢迎提 PR。
 
@@ -294,7 +297,7 @@ class YourSchoolAdapter(SchoolAdapter):
 ## 🏫 路线图 / Roadmap
 
 - [x] 通用框架抽出（`campusfree/` 9 模块）
-- [x] 首个官方适配器：某高校（双校区 / 13 节次 / 已上线）
+- [x] 首个官方适配器：天津科技大学（双校区 / 13 节次 / 已上线）
 - [x] 102 项单元测试（原项目为零测试）
 - [x] CI：Python 3.11 + 3.12 矩阵，ruff + pytest + CLI 冒烟 + 前端资源校验
 - [x] 导出安全闸门 + 只读体检模式
@@ -375,7 +378,7 @@ python keepalive.py --once                 # 照常可用
 │   ├── registry.py        #   适配器自动发现
 │   └── cli.py             #   命令行
 ├── adapters/              # 各校适配器（新增学校只动这里）
-│   └── tust.py            #   某高校
+│   └── tust.py            #   天津科技大学
 ├── tests/                 # 102 项单元测试
 ├── docs/
 │   ├── ADAPTER_GUIDE.md   #   30 分钟接入指南

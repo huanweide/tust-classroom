@@ -20,7 +20,7 @@
 > **Pipeline**: reuse your logged-in browser → by campus → by building → by period → deduplicate into SQLite → export daily-sharded JSON → publish to Pages
 > `collect → deduplicate → export → publish`
 
-**Live example (a certain university, two campuses)**: <https://huanweide.github.io/tust-classroom/>
+**Live example (Tianjin University of Science and Technology (TUST), two campuses)**: <https://huanweide.github.io/tust-classroom/>
 
 [30-Second Overview](#30-second-overview) · [What It Solves](#what-it-solves) · [Features](#features) · [Quick Start](#quick-start) · [CLI Reference](#cli-reference) · [Architecture](#architecture) · [Supported Schools](#supported-schools) · [Connect Your Own School](#connect-your-own-school) · [Roadmap](#roadmap) · [Quality Assurance](#quality-assurance) · [Contributing](#contributing) · [License](#license)
 
@@ -34,7 +34,7 @@
 
 ## Who Should NOT
 
-- **People expecting a hosted global database of every school** — this is a self-hosted framework. You connect your own school's adapter; today there is exactly one official adapter (a certain university).
+- **People expecting a hosted global database of every school** — this is a self-hosted framework. You connect your own school's adapter; today there is exactly one official adapter (Tianjin University of Science and Technology (TUST)).
 - **People who won't log into their school portal in a browser at least once** — login-state reuse (CDP) needs a locally logged-in browser session; the tool never asks for your password.
 - **The general public with no school-portal access** — without a portal to read, there is nothing to extract.
 
@@ -86,7 +86,7 @@ Searching GitHub for "free classroom query" returns almost entirely **single-sch
 | Tests | Essentially none | 102 unit tests + real-browser end-to-end |
 | Contract checks | None | `check` command catches what the adapter missed early |
 
-The first supported school is **a certain university**, two campuses, 13 periods, already live.
+The first supported school is **Tianjin University of Science and Technology (TUST)**, two campuses, 13 periods, already live.
 
 ---
 
@@ -154,14 +154,14 @@ $ python -m campusfree schools
 
 ID           SCHOOL                PERIODS  DEFAULT CAMPUS   PORTAL
 ------------------------------------------------------------------------------------------
-your-school  a certain university  13       Campus A         http://jwxt.example.edu.cn:46110
+your-school  Tianjin University of Science and Technology (TUST)  13       Campus A         http://jwxt.example.edu.cn:46110
 ```
 
 **`check` sample output (de-identified)**:
 
 ```text
 $ python -m campusfree check --school your-school
-Target: a certain university
+Target: Tianjin University of Science and Technology (TUST)
    Portal: http://jwxt.example.edu.cn:46110/student/teachingResources/freeClassroom/index
    Periods: 13
    Default campus: Campus A
@@ -271,7 +271,7 @@ Portal login usually has CAPTCHA, CAS redirects, and device binding; a script si
 
 | ID | School | Campuses | Periods | Status |
 |----|------|------|------|------|
-| `your-school` | a certain university | Campus A + Campus B | 13 | ✅ Official adapter, live [online query](https://huanweide.github.io/tust-classroom/) |
+| `your-school` | Tianjin University of Science and Technology (TUST) | Campus A + Campus B | 13 | ✅ Official adapter, live [online query](https://huanweide.github.io/tust-classroom/) |
 
 **Your school isn't here?** See below — about 30 minutes, and pull requests are welcome.
 
@@ -306,7 +306,7 @@ The generator gets you started: `python -m campusfree new-school your-school --n
 ## Roadmap
 
 - [x] Extract the general framework (`campusfree/`, 9 modules)
-- [x] First official adapter: a certain university (two campuses / 13 periods / live)
+- [x] First official adapter: Tianjin University of Science and Technology (TUST) (two campuses / 13 periods / live)
 - [x] 102 unit tests (the original project had zero)
 - [x] CI: Python 3.11 + 3.12 matrix, ruff + pytest + CLI smoke + front-end asset checks
 - [x] Export safety gate + read-only health-check mode
@@ -387,7 +387,7 @@ The DB schema is unchanged; your local `data/classrooms.db` is reused directly, 
 │   ├── registry.py        #   adapter auto-discovery
 │   └── cli.py             #   command line
 ├── adapters/              # per-school adapters (only this dir changes for a new school)
-│   └── tust.py            #   a certain university
+│   └── tust.py            #   Tianjin University of Science and Technology (TUST)
 ├── tests/                 # 102 unit tests
 ├── docs/
 │   ├── ADAPTER_GUIDE.md   #   30-minute onboarding guide
