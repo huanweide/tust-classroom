@@ -1414,11 +1414,23 @@ function renderFreshness(today, firstDate, lastDate, totalDays) {
 
   // iOS Safari 不支持 beforeinstallprompt，改为文字引导
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isHuawei = /HuaweiBrowser|HUAWEI/i.test(navigator.userAgent);
   if (isIOS) {
     bar.querySelector('.txt').innerHTML =
       '<b>装到手机桌面</b>：点底部「分享」→「添加到主屏幕」，之后像 App 一样一点就开。';
     btnGo.style.display = 'none';
     setTimeout(() => { if (bar.style.display !== 'flex') bar.style.display = 'flex'; }, 2500);
+  } else if (isAndroid) {
+    // 华为浏览器等环境可能不发 beforeinstallprompt，保留菜单安装兜底。
+    setTimeout(() => {
+      if (bar.style.display === 'flex' || deferred) return;
+      bar.querySelector('.txt').innerHTML = isHuawei
+        ? '<b>装到手机桌面</b>：点浏览器菜单「⋮」→「添加到主屏幕」，以后像 App 一样打开。'
+        : '<b>装到手机桌面</b>：点浏览器菜单「⋮」→「安装应用」或「添加到主屏幕」。';
+      btnGo.style.display = 'none';
+      bar.style.display = 'flex';
+    }, 2500);
   }
 
   btnGo.onclick = async () => {
