@@ -1199,12 +1199,7 @@ async function renderNowCard() {
   let h = `<div class="now-kicker">${isNow ? '今天 · 现在' : `今天 · ${esc(startText)} 开始`}</div>
     <div class="now-title">${esc(title)}<span>${esc(slot.time)}</span></div>
     <div class="now-sub">${total ? sub : `${esc(campus)}校区 · 这一节暂时没有空教室`}</div>`;
-  if (top.length) {
-    h += `<div class="now-blds">` + top.map(x =>
-      `<span class="now-chip">${esc(buildingDisplay(campus, x.bld))} ${x.n} 间</span>`
-    ).join('') + `</div>`;
-  }
-  h += `<button class="now-go" onclick="gotoNowPeriod()">查看第 ${slot.period} 节全部空教室</button>`;
+  h += `<button class="now-go" onclick="gotoNowPeriod()">看本节空教室</button>`;
   card.innerHTML = h;
   card.style.display = '';
   nowCardSlot = slot;
