@@ -367,29 +367,6 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
 .install-bar .no { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
 .install-bar .no:hover { background: var(--bg); }
 
-/* 现在第 N 节快捷卡片 */
-.now-card {
-  background: linear-gradient(135deg, var(--primary-light), var(--card));
-  border: 1px solid var(--primary-border); border-radius: var(--radius);
-  padding: 14px 16px; margin-bottom: 14px;
-}
-.now-card .now-kicker { font-size: 11.5px; font-weight: 600; color: var(--primary); letter-spacing: 0.02em; }
-.now-card .now-title { font-size: 16px; font-weight: 700; margin-top: 3px; }
-.now-card .now-title span { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
-.now-card .now-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
-.now-card .now-blds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.now-card .now-chip {
-  font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
-  background: #fff; border: 1px solid var(--primary-border); color: var(--text-secondary);
-}
-.now-card .now-go {
-  width: 100%; margin-top: 10px; padding: 10px 14px; border: none; border-radius: 8px;
-  background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-  font-family: inherit; transition: background 0.15s;
-}
-.now-card .now-go:hover { background: var(--primary-hover); }
-.now-card .now-go:active { transform: scale(0.99); }
-
 /* 最近查看 / 收藏 */
 .saved-box { display: none; margin-bottom: 12px; }
 .saved-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -457,7 +434,6 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
   </div>
 
   <!-- 现在第 N 节快捷卡片（init 后填充） -->
-  <div class="now-card" id="now-card" style="display:none"></div>
 
   <!-- Global Search · M2：搜索对所有模式生效（M3 联通） -->
   <div class="card">
@@ -593,7 +569,6 @@ let _ready = false;
 let navStack = [];          // 导航栈：[{level, campus, building, room}]
 let NAV_FOLD = { roomsOpen: false };  // 教室列表超 15 间时折叠
 let currentRoomView = null; // 当前教室详情 {campus, building, room, label}
-let nowCardSlot = null;     // 「现在」卡片当前展示的节次
 
 // ═══════════════════════════════════════
 // M1 解析器（JS 镜像版）
@@ -1049,22 +1024,6 @@ function toMinutes(t) {
   return (Number.isFinite(h) && Number.isFinite(m)) ? h * 60 + m : null;
 }
 
-// 当前在上课区间内 → state='now'；否则找下一节 → state='next'；今天课都结束 → null
-function nowSlot() {
-  if (!index || !index.periods) return null;
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const slots = Object.entries(index.periods).map(([p, t]) => {
-    const [a, b] = String(t).split('-');
-    return { period: Number(p), time: String(t), start: toMinutes(a), end: toMinutes(b) };
-  }).filter(s => s.start !== null && s.end !== null).sort((a, b) => a.period - b.period);
-  const cur = slots.find(s => mins >= s.start && mins <= s.end);
-  if (cur) return { ...cur, state: 'now' };
-  const next = slots.find(s => mins < s.start);
-  if (next) return { ...next, state: 'next' };
-  return null;
-}
-
 function weekdayCn(d) {
   const dt = new Date(d + 'T00:00:00');
   return '周' + ['日','一','二','三','四','五','六'][dt.getDay()];
@@ -1158,66 +1117,6 @@ async function openSavedRoom(kind, i) {
     await onCampusChange();
   }
   await navRoomDetail(it.campus, it.building, it.room);
-}
-
-// ── 现在第 N 节空教室 ──
-function buildingDisplay(campus, bkey) {
-  const meta = (index.buildingMeta?.[campus] || []).find(m => m.key === bkey);
-  return meta ? meta.display : bkey;
-}
-async function renderNowCard() {
-  const card = document.getElementById('now-card');
-  if (!card || !index) return;
-  const today = todayStr();
-  if (!Array.isArray(index.dates) || !index.dates.includes(today)) {
-    card.style.display = 'none'; nowCardSlot = null; return;
-  }
-  const slot = nowSlot();
-  if (!slot) { card.style.display = 'none'; nowCardSlot = null; return; }
-  const campus = currentCampus();
-  let data;
-  try { data = await loadDate(today); } catch (e) { card.style.display = 'none'; return; }
-  if (!data || !data[campus]) { card.style.display = 'none'; nowCardSlot = null; return; }
-  const byBld = [];
-  let total = 0;
-  for (const [bld, rooms] of Object.entries(data[campus])) {
-    let n = 0;
-    for (const periods of Object.values(rooms || {})) {
-      if (Array.isArray(periods) && periods.includes(slot.period)) n++;
-    }
-    if (n) { byBld.push({ bld, n }); total += n; }
-  }
-  byBld.sort((a, b) =>
-    (b.n - a.n) || buildingDisplay(campus, a.bld).localeCompare(buildingDisplay(campus, b.bld), 'zh'));
-  const top = byBld.slice(0, 3);
-  const startText = slot.time.split('-')[0] || '';
-  const isNow = slot.state === 'now';
-  const title = isNow ? `现在第 ${slot.period} 节` : `下一节：第 ${slot.period} 节`;
-  const sub = isNow
-    ? `${esc(campus)}校区 · ${total} 间教室这一节有空`
-    : `${esc(campus)}校区 · ${esc(startText)} 开始，这一节 ${total} 间教室有空`;
-  let h = `<div class="now-kicker">${isNow ? '今天 · 现在' : `今天 · ${esc(startText)} 开始`}</div>
-    <div class="now-title">${esc(title)}<span>${esc(slot.time)}</span></div>
-    <div class="now-sub">${total ? sub : `${esc(campus)}校区 · 这一节暂时没有空教室`}</div>`;
-  h += `<button class="now-go" onclick="gotoNowPeriod()">看本节空教室</button>`;
-  card.innerHTML = h;
-  card.style.display = '';
-  nowCardSlot = slot;
-}
-async function gotoNowPeriod() {
-  const today = todayStr();
-  if (!index.dates.includes(today)) return;
-  if (selDate !== today) pickDate(today);
-  const slot = nowSlot();
-  if (!slot) return;
-  switchMode('room');
-  const pSel = document.getElementById('sel-period');
-  const bSel = document.getElementById('sel-building-room');
-  if (pSel) pSel.value = String(slot.period);
-  if (bSel) bSel.value = '';
-  await queryFreeRooms();
-  const res = document.getElementById('results');
-  if (res && res.scrollIntoView) res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // 最长连续空闲段：这才是用户真正关心的（"我能在这儿待几节"）
@@ -1541,12 +1440,6 @@ async function init() {
 
   _ready = true;
   renderSavedRooms();
-  await renderNowCard();
-  if (!window.__nowCardTimer) {
-    window.__nowCardTimer = setInterval(() => {
-      if (document.visibilityState !== 'hidden') renderNowCard();
-    }, 60000);
-  }
 }
 
 async function consumeDeepLink() {
@@ -1688,7 +1581,6 @@ async function onCampusChange() {
   if (_ready && mode === 'browse') { navStack = []; await renderBuildings(); }
   const q = document.getElementById('inp-global');
   if (q && q.value.trim()) doGlobalSearch();
-  if (_ready) renderNowCard();
 }
 
 // ═══════════════════════════════════════

@@ -6,7 +6,7 @@
 
 [![License](https://img.shields.io/github/license/huanweide/tust-classroom)](LICENSE)
 [![CI](https://github.com/huanweide/tust-classroom/actions/workflows/ci.yml/badge.svg)](https://github.com/huanweide/tust-classroom/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/unit%20tests-102%20passed-brightgreen)](#quality-assurance)
+[![Tests](https://img.shields.io/badge/unit%20tests-108%20passed-brightgreen)](#quality-assurance)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Zero-backend](https://img.shields.io/badge/deploy-pure%20static%20Pages-blue?logo=github)](https://huanweide.github.io/tust-classroom/)
 [![Live](https://img.shields.io/badge/open%20on%20phone-a%20certain%20university-success)](https://huanweide.github.io/tust-classroom/)
@@ -83,7 +83,7 @@ Searching GitHub for "free classroom query" returns almost entirely **single-sch
 | Cost to switch schools | Rewrite from zero | Write one adapter (~150 lines) |
 | Data pipeline | Each their own, uneven quality | Unified crawl → store → export → publish |
 | Front end | Usually none, or crude | A ready PWA: installable, offline, mobile-optimized |
-| Tests | Essentially none | 102 unit tests + real-browser end-to-end |
+| Tests | Essentially none | 108 unit tests + real-browser end-to-end |
 | Contract checks | None | `check` command catches what the adapter missed early |
 
 The first supported school is **Tianjin University of Science and Technology (TUST)**, two campuses, 13 periods, already live.
@@ -307,7 +307,7 @@ The generator gets you started: `python -m campusfree new-school your-school --n
 
 - [x] Extract the general framework (`campusfree/`, 9 modules)
 - [x] First official adapter: Tianjin University of Science and Technology (TUST) (two campuses / 13 periods / live)
-- [x] 102 unit tests (the original project had zero)
+- [x] 108 unit tests (the original project had zero)
 - [x] CI: Python 3.11 + 3.12 matrix, ruff + pytest + CLI smoke + front-end asset checks
 - [x] Export safety gate + read-only health-check mode
 - [ ] Recruit 3 off-campus adapter PRs (currently only `your-school`)
@@ -321,7 +321,7 @@ The generator gets you started: `python -m campusfree new-school your-school --n
 
 | Type | Count | How to run |
 |------|------|--------|
-| Unit tests | 102, all green | `pytest` |
+| Unit tests | 108, all green | `pytest` |
 | Static checks | ruff, all green | `ruff check .` |
 | Syntax compile | all green | `python -m compileall -q .` |
 | Adapter contract | each command self-checks | `python -m campusfree check --school your-school` |
@@ -338,7 +338,7 @@ The generator gets you started: `python -m campusfree new-school your-school --n
 Tests drive the whole pipeline with a "fake portal page" object (`tests/conftest.py`), so **no browser, no campus network, no login state** is needed — CI runs it all.
 
 ```text
-102 passed in 7.29s
+108 passed
 ```
 
 ---
@@ -388,7 +388,7 @@ The DB schema is unchanged; your local `data/classrooms.db` is reused directly, 
 │   └── cli.py             #   command line
 ├── adapters/              # per-school adapters (only this dir changes for a new school)
 │   └── tust.py            #   Tianjin University of Science and Technology (TUST)
-├── tests/                 # 102 unit tests
+├── tests/                 # 108 unit tests
 ├── docs/
 │   ├── ADAPTER_GUIDE.md   #   30-minute onboarding guide
 │   └── ARCHITECTURE.md    #   architecture notes
