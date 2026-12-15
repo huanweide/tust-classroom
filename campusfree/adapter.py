@@ -111,6 +111,10 @@ class SchoolAdapter(ABC):
     def list_free_rooms(self, page: Any, period: int, day_offset: int) -> List[Room]:
         """查询「第 period 节、距今天 day_offset 天」的空闲教室"""
 
+    def list_free_rooms_batch(self, page: Any, periods: List[int], day_offset: int):
+        """可选批量查询钩子；返回 None 表示由框架逐节调用旧接口。"""
+        return None
+
     # ── 可选钩子 ──
     def fallback_campuses(self, page: Any) -> List[Campus]:
         """校区接口挂了时的兜底方案（默认：没有兜底，返回空）"""

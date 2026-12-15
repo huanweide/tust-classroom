@@ -193,6 +193,11 @@ class TustAdapter(SchoolAdapter):
         if "error" in result:
             return []
 
+        return self._parse_free_rooms(result)
+
+    def _parse_free_rooms(self, result: Any) -> List[Room]:
+        if not isinstance(result, dict) or "error" in result:
+            return []
         rooms: List[Room] = []
         for building in result.get("spareroomObjList", []) or []:
             bname = building.get("acmcBuildingName", "")
@@ -201,6 +206,47 @@ class TustAdapter(SchoolAdapter):
                 if name:
                     rooms.append(Room(building_name=bname, classroom_name=name))
         return rooms
+
+    def list_free_rooms_batch(self, page: Any, periods: List[int], day_offset: int):
+        """同一栋楼内批量请求节次，最多 4 个并发，保留选楼上下文。"""
+        result = page.evaluate(
+            """async (args) => {
+                const out = [];
+                const limit = 4;
+                for (let i = 0; i < args.periods.length; i += limit) {
+                    const group = args.periods.slice(i, i + limit);
+                    const rows = await Promise.all(group.map(async (period) => {
+                        try {
+                            const resp = await fetch(
+                                '/student/teachingResources/freeClassroom/today/' + period,
+                                {
+                                    method: 'POST',
+                                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                                    body: 'dayplus=' + args.dayoffset
+                                }
+                            );
+                            const text = await resp.text();
+                            if (!resp.ok) return {period, error: 'HTTP ' + resp.status};
+                            try { return {period, payload: JSON.parse(text)}; }
+                            catch (_) { return {period, error: '响应不是 JSON'}; }
+                        } catch (e) {
+                            return {period, error: e.message};
+                        }
+                    }));
+                    out.push(...rows);
+                }
+                return out;
+            }""",
+            {"periods": periods, "dayoffset": day_offset},
+        )
+        rows = []
+        for item in result or []:
+            period = int(item.get("period", 0))
+            if item.get("error"):
+                rows.append((period, [], item["error"]))
+            else:
+                rows.append((period, self._parse_free_rooms(item.get("payload")), None))
+        return rows
 
 
 ADAPTER = TustAdapter

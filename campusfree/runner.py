@@ -174,12 +174,24 @@ class CrawlRunner:
                 if options.building_gap:
                     self._sleep(options.building_gap)
 
-                for period in self.adapter.profile.period_numbers():
-                    try:
-                        rooms = self.adapter.list_free_rooms(page, period, dayoff) or []
-                    except Exception as exc:
-                        report.errors.append(f"{date_str} {campus.name} {building.name} 第{period}节: {exc}")
+                periods = self.adapter.profile.period_numbers()
+                batch = getattr(self.adapter, "list_free_rooms_batch", None)
+                batch_rows = batch(page, periods, dayoff) if callable(batch) else None
+                if batch_rows is not None:
+                    period_rows = batch_rows
+                else:
+                    period_rows = []
+                    for period in periods:
+                        try:
+                            period_rows.append((period, self.adapter.list_free_rooms(page, period, dayoff), None))
+                        except Exception as exc:
+                            period_rows.append((period, [], str(exc)))
+
+                for period, rooms, error in period_rows:
+                    if error:
+                        report.errors.append(f"{date_str} {campus.name} {building.name} 第{period}节: {error}")
                         continue
+                    rooms = rooms or []
                     if rooms:
                         n = self.store.save_rooms(campus.name, rooms, period, date_str)
                         day_rows += n

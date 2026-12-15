@@ -43,6 +43,12 @@ class FakeUrpPage:
                 for b, n in self._buildings.get(code, [])
             ]
 
+        if "Promise.all" in script and "freeClassroom/today/" in script:
+            return [
+                {"period": p, "payload": self._make_payload(self._rooms.get((p, arg["dayoffset"]), []))}
+                for p in arg["periods"]
+            ]
+
         if "freeClassroom/today/" in script:
             period = arg["period"]
             off = arg["dayoffset"]

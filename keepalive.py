@@ -69,6 +69,15 @@ def ping_urp():
             context = contexts[0]
             page = context.new_page()
 
+            # 新建页默认是 about:blank，直接 fetch 相对路径不会落到教务域名。
+            # 先打开 HTTPS 入口，确认仍在 URP 会话里，再发轻量接口请求。
+            page.goto(f"{URP_BASE}/index", wait_until="domcontentloaded", timeout=15000)
+            if "authserver" in page.url or "login" in page.url.lower():
+                log("Session 已过期（已跳转 CAS），需要重新登录")
+                page.close()
+                browser.close()
+                return False
+
             # 用轻量 API 请求替代加载完整页面，更省资源
             result = page.evaluate("""
                 async () => {

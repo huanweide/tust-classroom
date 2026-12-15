@@ -99,6 +99,13 @@ def test_list_free_rooms(tust_adapter, fake_page):
     assert all(r.building_name for r in rooms)
 
 
+def test_list_free_rooms_batch(tust_adapter, fake_page):
+    rows = tust_adapter.list_free_rooms_batch(fake_page, [1, 2], 0)
+    assert [period for period, _, error in rows] == [1, 2]
+    assert all(error is None for _, _, error in rows)
+    assert sorted(r.classroom_name for r in rows[0][1]) == ["3-201", "9-101", "9-102"]
+
+
 def test_list_free_rooms_handles_error_payload(tust_adapter):
     class P:
         def evaluate(self, s, a=None):
