@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TUST 空闲教室 — 天津科技大学教室查询</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230891B2' width='100' height='100' rx='18'/><text x='50' y='65' text-anchor='middle' fill='white' font-size='44' font-weight='bold' font-family='sans-serif'>KF</text></svg>">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0891B2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="天津科技大学（TUST）空闲教室实时查询系统，支持泰达与河西双校区。按节次、时间范围、教室名三种方式快速找到空教室。数据每日自动更新。">
+<meta name="keywords" content="天津科技大学,空闲教室,TUST,泰达校区,河西校区,教室查询,课表,自习">
+<meta name="author" content="ReTri">
+<meta property="og:title" content="TUST 空闲教室 — 天津科技大学教室查询">
+<meta property="og:description" content="泰达+河西双校区空闲教室实时查询，三种查询模式，覆盖整个学期约130天数据。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://huanweide.github.io/tust-classroom/">
+<meta property="og:site_name" content="TUST 空闲教室">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="TUST 空闲教室 — 天津科技大学教室查询">
+<meta name="twitter:description" content="泰达+河西双校区空闲教室查询，三种模式，数据每日更新。">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://huanweide.github.io/tust-classroom/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0891B2; --primary-hover: #0E7490; --primary-light: #ECFEFF; --primary-border: #A5F3FC;
+  --green: #22C55E; --green-bg: #F0FDF4; --green-border: #BBF7D0;
+  --red: #EF4444; --red-bg: #FEF2F2; --red-border: #FECACA;
+  --bg: #F8FAFC; --card: #FFFFFF; --text: #0F172A; --text-secondary: #475569; --text-muted: #64748B;
+  --border: #E2E8F0;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07);
+  --radius: 12px; --radius-sm: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px;
+  -webkit-font-smoothing: antialiased; touch-action: manipulation; overscroll-behavior: contain;
+}
+.container { max-width: 640px; margin: 0 auto; }
+
+/* Header */
+.header { text-align: center; padding: 20px 0 8px; }
+.header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.header .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+/* Card */
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); }
+
+/* Labels */
+label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+
+/* Select & Input */
+select, input[type="text"] {
+  width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 15px; font-family: inherit; background: var(--bg); color: var(--text);
+  -webkit-appearance: none; appearance: none;
+}
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpolyline points='6,9 12,15 18,9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+input[type="text"]:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,145,178,0.1); }
+
+/* Date Navigation */
+.date-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; overflow: hidden; }
+.date-nav-arrow {
+  flex-shrink: 0; width: 32px; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--text-secondary); font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.date-nav-arrow:hover { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary); }
+.date-nav-today {
+  flex-shrink: 0; height: 40px; padding: 0 10px; border: 1px solid var(--primary-border); border-radius: var(--radius-sm);
+  background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s;
+}
+.date-nav-today:hover { background: #CFFAFE; }
+.date-scroll {
+  flex: 1; display: flex; gap: 4px; overflow-x: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding: 2px 0;
+}
+.date-scroll::-webkit-scrollbar { display: none; }
+.date-chip {
+  flex-shrink: 0; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 500; cursor: pointer; text-align: center; line-height: 1.3;
+  transition: all 0.15s; min-width: 52px; background: var(--card); color: var(--text-secondary);
+  user-select: none; white-space: nowrap;
+}
+.date-chip:hover { border-color: var(--primary-border); background: var(--primary-light); }
+.date-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+.date-chip .day-label { font-size: 10px; opacity: 0.8; }
+
+/* Buttons */
+.btn-primary {
+  width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none;
+  border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer;
+  margin-top: 14px; transition: background 0.15s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+
+/* Mode Toggle */
+.toggle-row { display: flex; gap: 4px; margin-bottom: 16px; background: var(--bg); border-radius: var(--radius-sm); padding: 3px; }
+.toggle-row button {
+  flex: 1; padding: 10px 6px; border: none; background: transparent; border-radius: 6px;
+  font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-muted); transition: all 0.15s;
+}
+.toggle-row button.active { background: var(--card); color: var(--primary); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+/* Result cards */
+.result-card { background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+.room-name { font-size: 17px; font-weight: 700; color: var(--text); }
+.room-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.room-count { font-size: 13px; color: var(--primary); font-weight: 600; margin-top: 6px; }
+.room-list { font-size: 14px; color: var(--text-secondary); margin-top: 4px; line-height: 1.7; }
+
+/* Slot chips */
+.slot-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
+.slot-chip {
+  width: 30px; height: 26px; border-radius: 5px; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.slot-chip.free { background: var(--green-bg); color: #15803D; border: 1px solid var(--green-border); }
+.slot-chip.busy { background: var(--red-bg); color: #DC2626; border: 1px solid var(--red-border); }
+
+/* Detail cards */
+.detail-card { border-radius: var(--radius-sm); padding: 12px; margin-top: 10px; }
+.detail-card.free { background: var(--green-bg); border: 1px solid var(--green-border); }
+.detail-card.busy { background: var(--red-bg); border: 1px solid var(--red-border); }
+.detail-head { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.period-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.period-tag { padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+.period-tag.free { background: #fff; color: #15803D; }
+.period-tag.busy { background: #fff; color: #DC2626; }
+
+/* Empty/Loading states */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+.empty-desc { font-size: 13px; }
+.skeleton { background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 6px; height: 60px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Suggestions */
+.suggest-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; }
+.suggest-chip {
+  display: inline-block; padding: 6px 12px; margin: 3px; background: var(--primary-light);
+  border: 1px solid var(--primary-border); border-radius: var(--radius-sm); font-size: 14px;
+  font-weight: 500; color: var(--primary); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.suggest-chip:hover { background: #CFFAFE; transform: translateY(-1px); }
+.suggest-chip small { color: var(--text-muted); font-weight: 400; margin-left: 2px; }
+
+/* Breadcrumb · M2 三层导航 */
+.crumbs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; }
+.crumbs a { color: var(--primary); cursor: pointer; text-decoration: none; font-weight: 500; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs .sep { color: var(--text-muted); }
+.crumbs .cur { color: var(--text-secondary); font-weight: 600; }
+
+/* 校区/层级切换的淡入过渡 —— 避免内容生硬跳变（违和感来源） */
+#browse-level > * { animation: fadeUp 0.22s ease-out both; }
+#browse-level > *:nth-child(2) { animation-delay: 0.03s; }
+#browse-level > *:nth-child(3) { animation-delay: 0.06s; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #browse-level > * { animation: none; }
+}
+
+/* 楼栋分组标题（只做视觉分区，不折叠 —— 什么楼都可选） */
+.campus-hint {
+  font-size: 12px; color: var(--text-muted); margin: -2px 0 12px; line-height: 1.6;
+}
+.grp-label {
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  margin: 16px 0 8px; padding-left: 9px; border-left: 3px solid var(--border);
+}
+.grp-label.grp-step { border-left-color: var(--primary); color: var(--primary); }
+.grp-label.grp-venue { border-left-color: #FCD34D; }
+.grp-label.grp-virtual { border-left-color: var(--border); }
+
+/* Building tiles · 楼栋选择 */
+.bld-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bld-tile {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 11px 12px; cursor: pointer; transition: all 0.15s; text-align: left;
+  font-family: inherit; display: flex; flex-direction: column; gap: 3px; min-height: 58px;
+}
+.bld-tile:hover { border-color: var(--primary-border); background: var(--primary-light); }
+.bld-tile:active { transform: scale(0.985); }
+.bld-tile .bn { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.bld-tile .bc { font-size: 11.5px; color: var(--text-muted); }
+.bld-tile.step { border-color: var(--primary-border); background: var(--primary-light); }
+.bld-tile.step .bn { color: var(--primary); }
+.bld-badge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px;
+  font-weight: 600; letter-spacing: 0.2px;
+}
+.bld-badge.step { background: var(--primary); color: #fff; }
+.bld-badge.low { background: var(--green-bg); color: #15803D; border: 1px solid var(--green-border); }
+.bld-badge.venue { background: #FEF3C7; color: #B45309; }
+.bld-badge.virtual { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+
+/* Room list · 教室列表 */
+.room-list-box { display: flex; flex-direction: column; gap: 8px; }
+.room-tile {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 11px 13px; cursor: pointer; transition: all 0.15s; text-align: left;
+  font-family: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.room-tile:hover { border-color: var(--primary-border); background: var(--primary-light); }
+.room-tile:active { transform: scale(0.99); }
+.room-tile .rn { font-size: 14.5px; font-weight: 600; color: var(--text); }
+.room-tile .rs { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.room-tile.is-step { border-left: 3px solid var(--primary); }
+.room-free-n {
+  flex-shrink: 0; min-width: 52px; text-align: center; padding: 4px 8px;
+  border-radius: 20px; font-size: 11.5px; font-weight: 600;
+}
+.room-free-n.high { background: var(--green-bg); color: #15803D; border: 1px solid var(--green-border); }
+.room-free-n.mid { background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
+.room-free-n.zero { background: var(--red-bg); color: #DC2626; border: 1px solid var(--red-border); }
+
+/* Global search · 全局搜索 */
+.search-box { position: relative; }
+.search-box input { padding-right: 66px; }
+.search-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: none; background: var(--border); color: var(--text-muted);
+  border-radius: 50%; width: 22px; height: 22px; font-size: 13px; cursor: pointer;
+  display: none; align-items: center; justify-content: center; line-height: 1;
+}
+.search-clear.show { display: flex; }
+.search-res {
+  margin-top: 10px; max-height: 320px; overflow-y: auto;
+}
+.sr-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); margin-bottom: 6px; cursor: pointer; transition: all 0.15s;
+}
+.sr-item:hover { border-color: var(--primary-border); background: var(--primary-light); }
+.sr-item .srn { font-size: 14px; font-weight: 600; color: var(--text); }
+.sr-item .srs { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.sr-kind {
+  flex-shrink: 0; font-size: 10.5px; font-weight: 600; padding: 2px 7px;
+  border-radius: 4px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border);
+}
+.sr-kind.room { background: var(--primary-light); color: var(--primary); border-color: var(--primary-border); }
+
+/* ═══ M4 教室详情美化 ═══ */
+.room-hero { margin-bottom: 12px; }
+.room-hero .room-name { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; }
+.room-actions { display: flex; gap: 8px; margin-top: 10px; }
+.mini-btn {
+  font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  padding: 7px 13px; border-radius: 6px; border: 1px solid var(--primary-border);
+  background: var(--primary-light); color: var(--primary); transition: all 0.15s;
+}
+.mini-btn:hover { background: #CFFAFE; }
+.mini-btn.ghost { background: var(--card); color: var(--text-secondary); border-color: var(--border); }
+.mini-btn.ghost:hover { background: var(--bg); color: var(--text); }
+
+/* 时间轴：13 节横排，一眼看出全天哪个时段能坐 */
+.timeline {
+  display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px;
+  margin: 12px 0 8px;
+}
+.tl-cell {
+  border-radius: 6px; padding: 7px 2px 6px; text-align: center;
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  border: 1px solid transparent; transition: transform 0.12s;
+}
+.tl-cell:active { transform: scale(0.94); }
+.tl-cell.free { background: var(--green-bg); border-color: var(--green-border); }
+.tl-cell.busy { background: #F8FAFC; border-color: var(--border); }
+.tl-cell.now { box-shadow: 0 0 0 2px var(--primary); }
+.tl-p { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tl-t { font-size: 9.5px; opacity: 0.75; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+.tl-cell.free .tl-p, .tl-cell.free .tl-t { color: #15803D; }
+.tl-cell.busy .tl-p, .tl-cell.busy .tl-t { color: #94A3B8; }
+
+.timeline-legend {
+  display: flex; gap: 14px; font-size: 11.5px; color: var(--text-muted);
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.timeline-legend .dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px;
+  vertical-align: 0;
+}
+.timeline-legend .dot.free { background: var(--green-border); }
+.timeline-legend .dot.busy { background: var(--border); }
+.timeline-legend .dot.now { background: var(--primary); }
+
+/* 结论卡：最长连续空闲段 */
+.summary-card {
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
+  border: 1px solid;
+}
+.summary-card.good { background: var(--green-bg); border-color: var(--green-border); }
+.summary-card.warn { background: #FEF3C7; border-color: #FCD34D; }
+.summary-card .sc-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.summary-card .sc-value {
+  font-size: 19px; font-weight: 700; margin: 4px 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+.summary-card.good .sc-value { color: #15803D; }
+.summary-card.warn .sc-value { color: #B45309; }
+.summary-card .sc-sub { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
+
+/* Toast */
+.app-toast {
+  position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: #fff; font-size: 13px; font-weight: 500;
+  padding: 10px 18px; border-radius: 22px; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s; z-index: 99; max-width: 86vw;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+.app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Row layout */
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* Footer */
+.footer { text-align: center; padding: 24px 16px 8px; font-size: 12px; color: var(--text-muted); line-height: 1.8; }
+.footer a { color: var(--primary); text-decoration: none; font-weight: 500; }
+.footer a:hover { text-decoration: underline; }
+.footer .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  font-size: 11px; font-weight: 500; color: var(--text-secondary);
+}
+
+/* Data Status Bar */
+.status-bar {
+  display: flex; align-items: center; gap: 8px; justify-content: center;
+  font-size: 12px; padding: 8px 14px; border-radius: var(--radius-sm);
+  margin-bottom: 14px; line-height: 1.5; text-align: center;
+}
+.status-bar.ok { background: var(--green-bg); border: 1px solid var(--green-border); color: #15803D; }
+.status-bar.warn { background: #FEF3C7; border: 1px solid #FCD34D; color: #B45309; }
+.status-bar .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* PWA Install Prompt */
+.install-bar {
+  display: none; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--primary-border);
+  border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+}
+.install-bar .txt { flex: 1; font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+.install-bar .txt b { color: var(--text); font-weight: 600; }
+.install-bar button {
+  flex-shrink: 0; font-family: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; border-radius: 6px; padding: 7px 13px; transition: all 0.15s;
+}
+.install-bar .go { background: var(--primary); color: #fff; border: none; }
+.install-bar .go:hover { background: var(--primary-hover); }
+.install-bar .no { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+.install-bar .no:hover { background: var(--bg); }
+
+/* 现在第 N 节快捷卡片 */
+.now-card {
+  background: linear-gradient(135deg, var(--primary-light), var(--card));
+  border: 1px solid var(--primary-border); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.now-card .now-kicker { font-size: 11.5px; font-weight: 600; color: var(--primary); letter-spacing: 0.02em; }
+.now-card .now-title { font-size: 16px; font-weight: 700; margin-top: 3px; }
+.now-card .now-title span { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+.now-card .now-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
+.now-card .now-blds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.now-card .now-chip {
+  font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--primary-border); color: var(--text-secondary);
+}
+.now-card .now-go {
+  width: 100%; margin-top: 10px; padding: 10px 14px; border: none; border-radius: 8px;
+  background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: background 0.15s;
+}
+.now-card .now-go:hover { background: var(--primary-hover); }
+.now-card .now-go:active { transform: scale(0.99); }
+
+/* 最近查看 / 收藏 */
+.saved-box { display: none; margin-bottom: 12px; }
+.saved-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.saved-label { font-size: 11.5px; color: var(--text-muted); flex: none; min-width: 48px; }
+.saved-chip {
+  font-family: inherit; font-size: 12px; padding: 5px 9px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.15s;
+}
+.saved-chip:hover { border-color: var(--primary-border); background: var(--primary-light); color: var(--primary); }
+.saved-chip.fav { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
+.saved-chip.del { padding: 5px 7px; color: var(--text-muted); }
+
+/* Footer · 三项说明 */
+.footer .notes { margin-top: 14px; text-align: left; display: inline-block; font-size: 11.5px; line-height: 2; max-width: 100%; }
+.footer .notes .n { color: var(--text-muted); }
+.footer .notes .n b { color: var(--text-secondary); font-weight: 600; }
+.footer .brand { margin-top: 14px; opacity: 0.7; font-size: 11.5px; }
+
+/* Responsive */
+@media (max-width: 400px) {
+  .row-2, .row-3 { grid-template-columns: 1fr; }
+  body { padding: 10px; }
+  .card { padding: 14px; }
+  .date-chip { padding: 6px 8px; font-size: 11px; min-width: 44px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>TUST 空闲教室</h1>
+    <div class="subtitle">天津科技大学 · 泰达 + 河西 · <span id="update-time">加载中...</span></div>
+  </div>
+
+  <!-- Data Freshness -->
+  <div class="status-bar ok" id="status-bar" style="display:none">
+    <span class="dot"></span><span id="status-text"></span>
+  </div>
+
+  <!-- PWA Install Prompt -->
+  <div class="install-bar" id="install-bar">
+    <div class="txt"><b>装到手机桌面</b>，像 App 一样一点就开，不用每次找链接。</div>
+    <button class="go" id="install-go">添加</button>
+    <button class="no" id="install-no">暂不</button>
+  </div>
+
+  <!-- Campus -->
+  <div class="card">
+    <label>校区</label>
+    <select id="sel-campus"></select>
+  </div>
+
+  <!-- Date Navigation -->
+  <div class="card">
+    <label>日期</label>
+    <div class="date-nav">
+      <button class="date-nav-arrow" onclick="shiftDate(-1)" title="前一天">◀</button>
+      <button class="date-nav-today" onclick="goToday()">今天</button>
+      <div class="date-scroll" id="date-scroll"></div>
+      <button class="date-nav-arrow" onclick="shiftDate(1)" title="后一天">▶</button>
+    </div>
+  </div>
+
+  <!-- 现在第 N 节快捷卡片（init 后填充） -->
+  <div class="now-card" id="now-card" style="display:none"></div>
+
+  <!-- Global Search · M2：搜索对所有模式生效（M3 联通） -->
+  <div class="card">
+    <label>找教室</label>
+    <div class="search-box">
+      <input type="text" id="inp-global" placeholder="输入楼号或教室号，如 9-16、9-、16阶梯" autocomplete="off">
+      <button class="search-clear" id="search-clear" onclick="clearGlobalSearch()">×</button>
+    </div>
+    <div id="search-results" class="search-res"></div>
+  </div>
+
+  <!-- 最近查看 / 我的收藏（localStorage，本地可见） -->
+  <div class="saved-box" id="saved-box"></div>
+
+  <!-- Mode Toggle -->
+  <div class="toggle-row">
+    <button id="btn-browse" class="active" onclick="switchMode('browse')">选教室</button>
+    <button id="btn-room" onclick="switchMode('room')">按节次查空闲</button>
+    <button id="btn-range" onclick="switchMode('range')">时间范围查空闲</button>
+    <button id="btn-classroom" onclick="switchMode('classroom')">查教室空闲时段</button>
+  </div>
+
+  <!-- Panel 0: Browse · M2 三层导航（默认模式） -->
+  <div id="panel-browse">
+    <div id="browse-level"></div>
+  </div>
+
+  <!-- Panel 1: By Period -->
+  <div id="panel-room" style="display:none">
+    <div class="card">
+      <label>教学楼</label>
+      <select id="sel-building-room"><option>全部</option></select>
+    </div>
+    <div class="card">
+      <label>节次</label>
+      <select id="sel-period"></select>
+      <button class="btn-primary" onclick="queryFreeRooms()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-4px;margin-right:6px;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>查空闲教室
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel 2: By Range -->
+  <div id="panel-range" style="display:none">
+    <div class="card">
+      <label>教学楼（可选）</label>
+      <select id="sel-building-range"><option value="">全部</option></select>
+    </div>
+    <div class="card">
+      <label>时间范围</label>
+      <div class="row-2">
+        <div><label style="font-weight:400;font-size:12px;">起始节次</label><select id="sel-start"></select></div>
+        <div><label style="font-weight:400;font-size:12px;">结束节次</label><select id="sel-end"></select></div>
+      </div>
+      <button class="btn-primary" onclick="queryFreeRange()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-4px;margin-right:6px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>查连续空闲
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel 3: Classroom Slots -->
+  <div id="panel-classroom" style="display:none">
+    <div class="card">
+      <label>教室名称</label>
+      <input type="text" id="inp-classroom" placeholder="如 9-516、101(d)" list="classroom-suggestions" autocomplete="off">
+      <datalist id="classroom-suggestions"></datalist>
+      <button class="btn-primary" onclick="queryClassroomSlots()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-4px;margin-right:6px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>查空闲时段
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="badges">
+      <span class="badge">URP 教务系统</span>
+      <span class="badge">泰达 + 河西</span>
+      <span class="badge">PWA 可安装</span>
+      <span class="badge" id="badge-update" style="display:none;background:#FEF3C7;border-color:#FCD34D;color:#B45309;cursor:pointer;" onclick="location.reload()">有新数据 · 点击刷新</span>
+    </div>
+
+    <div style="margin-top:10px;">
+      <a href="https://github.com/huanweide/tust-classroom" target="_blank" rel="noopener">源码仓库</a> ·
+      <a href="https://github.com/huanweide/tust-classroom/releases" target="_blank" rel="noopener">发行版</a> ·
+      <a href="https://github.com/huanweide/tust-classroom/archive/gh-pages.zip">下载离线版</a>
+    </div>
+
+    <div class="notes">
+      <div class="n"><b>1 · 作者</b>　<a href="https://github.com/huanweide" target="_blank" rel="noopener">ReTri</a></div>
+      <div class="n"><b>2 · 开源</b>　<a href="https://github.com/huanweide/tust-classroom" target="_blank" rel="noopener">huanweide/tust-classroom</a> · <a href="https://github.com/huanweide/tust-classroom/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 欢迎 Star / Fork</div>
+      <div class="n"><b>3 · 数据</b>　数据来自天津科技大学 URP 教务系统，本工具<b>非官方</b>；课程与教室安排可能临时调整，请以教务处通知为准</div>
+    </div>
+
+    <div class="brand">
+      © 2026 ReTri · 天津科技大学空闲教室查询（泰达 &amp; 河西）
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// Static Data Layer
+// ═══════════════════════════════════════
+const DATA = 'data/';
+let index = null;         // index.json
+let dateCache = {};       // date → room data (LRU, max 10 entries)
+let dateCacheOrder = [];  // LRU order, oldest first
+const DATE_CACHE_MAX = 10;
+let searchIdx = null;     // search index
+let selDate = '';         // currently selected date YYYY-MM-DD
+let mode = 'browse';       // M2 默认进「选教室」
+let abortCtrl = null;     // for cancelling in-flight fetch
+
+// Chinese weekday labels
+const WDAY = ['日','一','二','三','四','五','六'];
+
+// Helpers
+function R(html) { document.getElementById('results').innerHTML = html; }
+function L() { return '<div class="skeleton"></div>'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// SVG Icons (inline, no emoji)
+const ICONS = {
+  empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+};
+
+let _ready = false;
+let navStack = [];          // 导航栈：[{level, campus, building, room}]
+let NAV_FOLD = { roomsOpen: false };  // 教室列表超 15 间时折叠
+let currentRoomView = null; // 当前教室详情 {campus, building, room, label}
+let nowCardSlot = null;     // 「现在」卡片当前展示的节次
+
+// ═══════════════════════════════════════
+// M1 解析器（JS 镜像版）
+// ───────────────────────────────────────
+// 铁律：这里【只产生意图】，最终裁决靠 export_static 预计算的归一化字段
+// （search.json 的 d/sd/st/sn 与index.json 的 buildingMeta）。
+// 严禁在前端另写一套「楼名映射表」—— 那正是 M1 踩过的漂移坑。
+//
+// 与 normalize.py 的对应关系：解析意图一致，但真实存在性只能由索引判定。
+
+// 实测：库里真实存在的阶梯序号（1-8、10-17，没有 9）
+const STEP_NOS = new Set([1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17]);
+
+function parseQuery(q) {
+  q = (q || '').trim();
+  if (!q) return [];
+  const norm = q.replace(/[—－]/g, '-').replace(/\s+/g, '');
+  const cands = [];
+  const push = o => cands.push(o);
+
+  // F 精确名兜底（分数封顶）—— 316机房 这类真名靠它兜住
+  const probes = new Set([q, norm]);
+  probes.forEach(p => {
+    push({kind:'room_exact', score:999, room:p, display:p});
+    push({kind:'bld_exact', score:998, bldKey:p, display:p});
+  });
+
+  // E 显式阶梯名：16阶梯 / 16阶梯(d)
+  let m = norm.match(/^(\d{1,2})阶梯(\(.*\))?$/);
+  if (m) {
+    const no = parseInt(m[1], 10);
+    push({kind:'room', score:200-no, room:`${no}阶梯(d)`, stepNo:no,
+          display:`${no}阶梯`, hint:'阶梯教室'});
+  }
+
+  // B 楼栋前缀（必须带 - 或 号楼）：9-16 / 9号楼16
+  m = norm.match(/^(\d{1,2})(?:-|号楼)(\d{1,3})(阶梯.*)?$/);
+  if (m) {
+    const bld = parseInt(m[1],10), no = parseInt(m[2],10);
+    push({kind:'room', score:130-no, bldNum:bld, room:`${no}阶梯(d)`, stepNo:no,
+          display:`${bld}号楼 ${no}阶梯`, hint:'阶梯教室'});
+  }
+
+  // B2 连写：916阶梯 —— 必须穷举切法（正则贪婪只会给出一种且常是错的）
+  m = norm.match(/^(\d{2,4})阶梯$/);
+  if (m) {
+    const d = m[1];
+    for (let i = 1; i < d.length; i++) {
+      const bld = parseInt(d.slice(0,i),10), no = parseInt(d.slice(i),10);
+      if (bld >= 1 && bld <= 40 && STEP_NOS.has(no)) {
+        push({kind:'room', score:122-no, bldNum:bld, room:`${no}阶梯(d)`, stepNo:no,
+              display:`${bld}号楼 ${no}阶梯`, hint:'阶梯教室'});
+      }
+    }
+  }
+
+  // A 纯数字：先当阶梯号，再当楼号
+  if (/^\d{1,2}$/.test(norm)) {
+    const no = parseInt(norm,10);
+    if (STEP_NOS.has(no)) {
+      push({kind:'room', score:110-no, room:`${no}阶梯(d)`, stepNo:no,
+            display:`${no}阶梯`, hint:'阶梯教室'});
+    }
+    push({kind:'building', score:30, bldNum:no, display:`${no}号楼`, hint:'教学楼'});
+  }
+
+  // B2' 纯连写数字（101/610/908…）—— 全是真房号，只走精确匹配，绝不猜楼号
+  else if (/^\d{3,4}$/.test(norm)) {
+    push({kind:'room_exact', score:60, room:norm, display:norm, hint:'按房号精确匹配'});
+  }
+
+  // C 只给楼号：9号楼
+  m = norm.match(/^(\d{1,2})号楼$/);
+  if (m) {
+    push({kind:'building', score:80, bldNum:parseInt(m[1],10),
+          display:`${m[1]}号楼`, hint:'教学楼'});
+  }
+
+  // D 楼栋关键字
+  if (norm === '9-' || norm === '9号楼') {
+    push({kind:'building', score:95, bldKey:'9-', display:'9号楼', hint:'阶梯教室所在楼'});
+  } else if (/阶梯|阶/.test(norm)) {
+    // 「9阶梯」这类不存在的名字不要退化成楼栋
+    if (!/^\d{1,4}阶梯(\(.*\))?$/.test(norm)) {
+      push({kind:'building', score:70, bldKey:'阶梯', display:'阶梯教室楼', hint:'教学楼'});
+    }
+  } else if (!/^\d{1,2}$/.test(norm) && !/^\d{3,4}$/.test(norm)) {
+    push({kind:'building', score:40, bldKey:norm, display:norm, hint:'教学楼'});
+  }
+
+  // 去重：同目标留最高分
+  const best = new Map();
+  cands.forEach(c => {
+    const k = `${c.kind}|${c.bldKey||''}|${c.bldNum||''}|${c.room||''}`;
+    if (!best.has(k) || c.score > best.get(k).score) best.set(k, c);
+  });
+  return [...best.values()].sort((a,b) => b.score - a.score);
+}
+
+// ═══════════════════════════════════════
+// M1 裁决：结合真实索引，编造一律丢弃
+// ═══════════════════════════════════════
+function resolveQuery(q, campus) {
+  const cands = parseQuery(q);
+  if (!cands.length || !searchIdx) return [];
+  const out = [], seen = new Set();
+
+  const pushBld = (campus_, key, disp, score, hint) => {
+    const k = `b|${campus_}|${key}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    const meta = (index.buildingMeta?.[campus_] || []).find(m => m.key === key);
+    out.push({
+      type:'building', campus:campus_, building:key,
+      display: meta ? meta.display : disp,
+      sub: `${campus_}${hint ? ' · ' + hint : ''}`,
+      roomCount: meta ? meta.roomCount : 0,
+      tier: meta ? meta.tier : 'main',
+      isStepBld: meta ? meta.isStepBld : false,
+      score
+    });
+  };
+
+  const pushRoom = (rec, disp, score) => {
+    const k = `r|${rec.c}|${rec.b}|${rec.r}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({
+      type:'room', campus:rec.c, building:rec.b, room:rec.r,
+      display: disp || rec.d || rec.r,
+      sub: `${rec.sd || rec.b} · ${rec.c}`,
+      score
+    });
+  };
+
+  const sortByCampus = arr =>
+    campus ? [...arr.filter(x => x[0] === campus), ...arr.filter(x => x[0] !== campus)] : arr;
+
+  for (const c of cands) {
+    if (c.kind === 'room' || c.kind === 'room_exact') {
+      let hits = searchIdx.filter(r => r.r === c.room);
+      if (c.bldNum != null) {
+        // 带楼号的候选必须校验楼号真实存在（91阶梯 丢掉 91 楼，只留 9 楼）
+        const n = c.bldNum;
+        hits = hits.filter(r => buildingNum(r.sd || r.b) === n);
+      }
+      sortByCampus(hits.map(r => [r.c, r]))
+           .slice(0, c.kind === 'room' ? 3 : 6)
+           .forEach(([, r]) => pushRoom(r, c.display, c.score));
+    } else if (c.kind === 'building' || c.kind === 'bld_exact') {
+      let keys = c.bldKey != null ? [c.bldKey] : [];
+      if (!keys.length && c.bldNum != null) keys = null;   // 交给下面按楼号找
+      if (keys) {
+        keys.forEach(k => {
+          const cs = [...new Set(searchIdx.filter(r => r.b === k).map(r => r.c))];
+          sortByCampus(cs.map(x => [x, x])).forEach(([cc]) => pushBld(cc, k, c.display, c.score, c.hint));
+        });
+      }
+      if (c.bldNum != null) {
+        const n = c.bldNum;
+        const cs = [...new Set(searchIdx.filter(r => buildingNum(r.sd || r.b) === n).map(r => r.c))];
+        sortByCampus(cs.map(x => [x, x])).slice(0,4).forEach(([cc]) => {
+          const key = searchIdx.find(r => r.c === cc && buildingNum(r.sd || r.b) === n).b;
+          pushBld(cc, key, c.display, c.score, c.hint);
+        });
+      }
+    }
+  }
+  return out.slice(0, 8);
+}
+
+function buildingNum(display) {
+  const m = String(display).match(/^(\d+)/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+// ═══════════════════════════════════════
+// M2 三层导航：楼栋 → 教室 → 时段
+// ═══════════════════════════════════════
+const TIER_LABEL = {
+  step: '阶梯教室楼', main: '教学楼',
+  low: '小型场所', venue: '场地', virtual: '虚拟教室',
+};
+
+function currentCampus() {
+  const el = document.getElementById('sel-campus');
+  return el ? el.value : '';
+}
+
+function renderBreadcrumb(items) {
+  const box = document.getElementById('browse-level');
+  if (!items || !items.length) return '';
+  let html = '<div class="crumbs">';
+  items.forEach((it, i) => {
+    if (i) html += '<span class="sep">›</span>';
+    const isCur = i === items.length - 1;
+    html += isCur
+      ? `<span class="cur">${esc(it.label)}</span>`
+      : `<a onclick="${it.act}">${esc(it.label)}</a>`;
+  });
+  return html + '</div>';
+}
+
+// ── 第一层：楼栋列表 ──
+async function navBuildings() {
+  // 注意：这里【不能】用 _ready 做前置判断 ——
+  // init() 会先调navBuildings() 再置 _ready=true，加了判断会直接 return 什么都不渲染。
+  if (!index) return;
+  navStack = [{level: 'buildings', campus: currentCampus()}];
+  if (mode !== 'browse') switchMode('browse');
+  await renderBuildings();
+}
+
+async function renderBuildings() {
+  const box = document.getElementById('browse-level');
+  const campus = currentCampus();
+  const meta = index.buildingMeta?.[campus] || [];
+  box.innerHTML = L();
+
+  // 无元数据兜底（老数据没 buildingMeta 时按原逻辑列出）
+  if (!meta.length) {
+    const blds = index.buildings[campus] || [];
+    let h = renderBreadcrumb([{label: `${campus}校区`, act: ''}]);
+    h += `<div class="bld-grid">` + blds.map(b =>
+      `<button class="bld-tile" onclick="navBuildingRooms('${esc(b).replace(/'/g,"\\'")}')">
+         <span class="bn">${esc(b)}</span><span class="bc">点击查看教室</span>
+       </button>`).join('') + '</div>';
+    box.innerHTML = h;
+    return;
+  }
+
+  // 排序（后端 sort 已排好，这里只做同名兜底）：
+  //   阶梯楼最前 → 其余按房间数降序（信息多的放上面）
+  const sorted = [...meta].sort((a, b) =>
+    (a.sort - b.sort) || a.display.localeCompare(b.display, 'zh'));
+
+  // 分组：阶梯楼 / 教学楼 / 其他场所（场地、虚拟教室）
+  // 分组只做视觉标题，【一律不折叠】——「什么楼都可选再跳转」是硬要求。
+  const groups = [
+    {tier: 'step', label: '阶梯教室楼', cls: 'grp-step'},
+    {tier: 'main', label: '教学楼', cls: 'grp-main'},
+    {tier: 'venue', label: '场地', cls: 'grp-venue'},
+    {tier: 'virtual', label: '虚拟教室 / 线上', cls: 'grp-virtual'},
+  ];
+
+  let h = renderBreadcrumb([{label: `${campus}校区`, act: ''}]);
+  h += `<div class="campus-hint">${esc(campus)}校区 · ${sorted.length} 处场所 · 点击任一栋查看当天空闲教室</div>`;
+
+  groups.forEach(g => {
+    const rows = sorted.filter(m => m.tier === g.tier);
+    if (!rows.length) return;
+    h += `<div class="grp-label ${g.cls}">${g.label}</div>`;
+    h += `<div class="bld-grid">` + rows.map(bldTileHtml).join('') + '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function bldTileHtml(m) {
+  const badge = m.tier === 'step' ? '<span class="bld-badge step">阶梯</span>'
+    : m.roomCount >= 10 ? '<span class="bld-badge low">多</span>' : '';
+  const cls = m.tier === 'step' ? 'bld-tile step' : 'bld-tile';
+  const k = m.key.replace(/'/g, "\\'");
+  return `<button class="${cls}" onclick="navBuildingRooms('${k}')">
+      <span class="bn">${esc(m.display)} ${badge}</span>
+      <span class="bc">${m.roomCount} 间教室</span>
+    </button>`;
+}
+
+// ── 第二层：该楼全部教室 ──
+async function navBuildingRooms(bkey) {
+  const campus = currentCampus();
+  navStack = [{level:'buildings', campus}, {level:'rooms', campus, building:bkey}];
+  await renderRooms();
+}
+
+async function renderRooms() {
+  const box = document.getElementById('browse-level');
+  const { campus, building } = navStack[navStack.length - 1];
+  box.innerHTML = L();
+
+  const data = await loadDate(selDate);
+  const rooms = (data && data[campus] && data[campus][building]) || {};
+  const meta = (index.buildingMeta?.[campus] || []).find(m => m.key === building);
+  const dispBld = meta ? meta.display : building;
+
+  // 1 间房的楼：点进去直接看教室，不显示中间列表（M1 决策）
+  const names = Object.keys(rooms);
+  if (names.length === 1 && meta && meta.skipList) {
+    navRoomDetail(campus, building, names[0]);
+    return;
+  }
+
+  const crumbs = [
+    {label: `${campus}校区`, act: 'navBuildings()'},
+    {label: dispBld, act: ''},
+  ];
+
+  // 用搜索索引补归一化显示名与阶梯标记
+  //关键：searchIdx 初始为 null，必须先 await loadSearch()，
+  // 否则阶梯标记永远取不到 → 阶梯无法置顶（M2 实测踩坑）。
+  if (!searchIdx) await loadSearch();
+  const metaOf = {};
+  if (searchIdx) searchIdx.forEach(r => {
+    if (r.c === campus && r.b === building) metaOf[r.r] = r;
+  });
+
+  // 排序：阶梯优先 → 空闲节数降序 → 名称
+  // 注意布尔减法方向：a.isStep - b.isStep 才能让 isStep=true 的排前。
+  // （曾写反成b.isStep - a.isStep，结果 13 节全空闲的机房压过了阶梯教室。）
+  const list = names.map(rn => ({
+    rn,
+    free: (rooms[rn] || []).length,
+    periods: rooms[rn] || [],
+    isStep: metaOf[rn] ? !!metaOf[rn].st : false,
+    disp: metaOf[rn] ? metaOf[rn].d : rn,
+  })).sort((a, b) =>
+    (Number(b.isStep) - Number(a.isStep)) || (b.free - a.free)
+    || a.disp.localeCompare(b.disp, 'zh'));
+
+  const LIMIT = 15;
+  const shown = NAV_FOLD.roomsOpen ? list : list.slice(0, LIMIT);
+
+  let h = renderBreadcrumb(crumbs);
+  h += `<div class="suggest-hint">${selDate} · ${esc(dispBld)} · 共 ${list.length} 间
+        <span style="font-weight:400;color:var(--text-muted);">（阶梯置顶，空闲多的在前）</span></span>`;
+  h += '<div class="room-list-box">';
+  shown.forEach(r => {
+    const cls = r.isStep ? 'room-tile is-step' : 'room-tile';
+    const nb = r.free >= 8 ? 'high' : r.free >= 3 ? 'mid' : r.free === 0 ? 'zero' : 'mid';
+    const k = r.rn.replace(/'/g, "\\'");
+    h += `<button class="${cls}" onclick="navRoomDetail('${esc(campus)}','${esc(building)}','${k}')">
+        <span><span class="rn">${esc(r.disp)}</span>
+        ${r.isStep ? '<span class="bld-badge step">阶梯</span>' : ''}
+        <span class="rs">${r.free ? `第 ${r.periods.join('、')} 节空闲` : '全天无空闲'}</span></span>
+        <span class="room-free-n ${nb}">${r.free ? r.free + ' 节空' : '满'}</span>
+      </button>`;
+  });
+  h += '</div>';
+  if (list.length > LIMIT) {
+    h += `<button class="btn-primary" style="margin-top:12px" onclick="NAV_FOLD.roomsOpen=!NAV_FOLD.roomsOpen;renderRooms()">
+      ${NAV_FOLD.roomsOpen ? '收起' : `展开全部 ${list.length} 间`}</button>`;
+  }
+  box.innerHTML = h;
+}
+
+// ── 第三层：教室当天时段 ──
+async function navRoomDetail(campus, building, room) {
+  navStack = [{level:'buildings', campus}, {level:'rooms', campus, building},
+              {level:'room', campus, building, room}];
+  if (mode !== 'browse') switchMode('browse');
+  await renderRoomDetail();
+}
+
+async function renderRoomDetail() {
+  const box = document.getElementById('browse-level');
+  const { campus, building, room } = navStack[navStack.length - 1];
+  box.innerHTML = L();
+
+  const data = await loadDate(selDate);
+  const rooms = (data && data[campus] && data[campus][building]) || {};
+  const free = rooms[room] || [];
+  const all = getPeriods();
+  const freeSet = new Set(free);
+  const meta = (index.buildingMeta?.[campus] || []).find(m => m.key === building);
+  const dispBld = meta ? meta.display : building;
+  let dispRoom = room;
+  if (!searchIdx) await loadSearch();
+  if (searchIdx) {
+    const r = searchIdx.find(x => x.c === campus && x.b === building && x.r === room);
+    if (r) dispRoom = r.d || room;
+  }
+
+  // 当前节次（仅当选的就是今天时才有意义）
+  const nowPeriod = selDate === todayStr() ? currentPeriod() : null;
+
+  // 记录最近查看 + 收藏状态（只存本地，不上传）
+  currentRoomView = { campus, building, room, label: `${dispBld} · ${dispRoom}` };
+  rememberRecentRoom(currentRoomView);
+  const faved = isFavoriteRoom(currentRoomView);
+
+  let h = renderBreadcrumb([
+    {label: `${campus}校区`, act: 'navBuildings()'},
+    {label: dispBld, act: `navBuildingRooms('${esc(building).replace(/'/g,"\\'")}')`},
+    {label: dispRoom, act: ''},
+  ]);
+
+  // ── 头部：教室名 + 操作行 ──
+  h += `<div class="room-hero">
+      <div class="room-name">${esc(dispRoom)}</div>
+      <div class="room-sub">${esc(selDate)} ${esc(weekdayCn(selDate))} · ${esc(campus)}校区 · ${esc(dispBld)}</div>
+      <div class="room-actions">
+        <button class="mini-btn" onclick="copyRoomLink()">复制此教室链接</button>
+        <button class="mini-btn" onclick="toggleFavCurrent()">${faved ? '★ 已收藏' : '☆ 收藏'}</button>
+        <button class="mini-btn ghost" onclick="goToday()">回到今天</button>
+      </div>
+    </div>`;
+
+  // ── 时间轴：13 节横向铺开，一眼看出哪个时段能坐 ──
+  h += `<div class="timeline">`;
+  all.forEach(p => {
+    const isFree = freeSet.has(p);
+    const isNow = nowPeriod === p;
+    h += `<div class="tl-cell ${isFree ? 'free' : 'busy'} ${isNow ? 'now' : ''}"
+              title="第${p}节 ${esc(index.periods[p])} ${isFree ? '空闲' : '占用'}">
+      <span class="tl-p">${p}</span>
+      <span class="tl-t">${esc(timeRangeShort(index.periods[p]))}</span>
+    </div>`;
+  });
+  h += `</div>
+    <div class="timeline-legend">
+      <span><i class="dot free"></i>空闲</span>
+      <span><i class="dot busy"></i>占用</span>
+      ${nowPeriod ? `<span><i class="dot now"></i>当前第${nowPeriod}节</span>` : ''}
+    </div>`;
+
+  // ── 结论卡：最长的连续空闲段（真正决定"能坐多久"）──
+  const runs = longestFreeRuns(all, freeSet);
+  h += `<div class="summary-card ${runs.length && runs[0].len >= 3 ? 'good' : 'warn'}">
+      <div class="sc-label">今日最长连续空闲</div>
+      <div class="sc-value">${runs.length ? `${runs[0].len} 节 · ${runs[0].label}` : '无空闲'}</div>
+      <div class="sc-sub">${runs.length
+        ? runs.slice(0, 3).map(r => `第${r.start}-${r.end}节（${esc(index.periods[r.start])} 起）`).join('　')
+        : '全天占用或未排课'}</div>
+    </div>`;
+
+  box.innerHTML = h;
+  document.getElementById('results').innerHTML = '';
+  renderSavedRooms();
+}
+
+// 当前节次（按 config.PERIODS 的时间区间判断，13 节）
+function currentPeriod() {
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const hit = Object.entries(index.periods || {}).find(([, t]) => {
+    const [a, b] = String(t).split('-');
+    if (!a || !b) return false;
+    const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    return mins >= toM(a) && mins <= toM(b);
+  });
+  return hit ? Number(hit[0]) : null;
+}
+
+function todayStr() {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function toMinutes(t) {
+  const [h, m] = String(t || '').split(':').map(Number);
+  return (Number.isFinite(h) && Number.isFinite(m)) ? h * 60 + m : null;
+}
+
+// 当前在上课区间内 → state='now'；否则找下一节 → state='next'；今天课都结束 → null
+function nowSlot() {
+  if (!index || !index.periods) return null;
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const slots = Object.entries(index.periods).map(([p, t]) => {
+    const [a, b] = String(t).split('-');
+    return { period: Number(p), time: String(t), start: toMinutes(a), end: toMinutes(b) };
+  }).filter(s => s.start !== null && s.end !== null).sort((a, b) => a.period - b.period);
+  const cur = slots.find(s => mins >= s.start && mins <= s.end);
+  if (cur) return { ...cur, state: 'now' };
+  const next = slots.find(s => mins < s.start);
+  if (next) return { ...next, state: 'next' };
+  return null;
+}
+
+function weekdayCn(d) {
+  const dt = new Date(d + 'T00:00:00');
+  return '周' + ['日','一','二','三','四','五','六'][dt.getDay()];
+}
+
+// "08:20-09:05" → "08:20"（时间轴格子放不下整段）
+function timeRangeShort(t) {
+  return String(t).split('-')[0] || '';
+}
+
+// ── 最近查看 / 收藏（只存本机 localStorage，不上传）──
+const RECENT_KEY = 'tust_recent_rooms';
+const FAV_KEY = 'tust_fav_rooms';
+function loadSavedList(key) {
+  try {
+    const a = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+function saveSavedList(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+}
+function roomKeyOf(it) { return [it.campus, it.building, it.room].join('|'); }
+function rememberRecentRoom(it) {
+  const list = loadSavedList(RECENT_KEY).filter(x => x && roomKeyOf(x) !== roomKeyOf(it));
+  list.unshift({ campus: it.campus, building: it.building, room: it.room, label: it.label });
+  saveSavedList(RECENT_KEY, list.slice(0, 8));
+}
+function isFavoriteRoom(it) {
+  return loadSavedList(FAV_KEY).some(x => x && roomKeyOf(x) === roomKeyOf(it));
+}
+function renderSavedRooms() {
+  const box = document.getElementById('saved-box');
+  if (!box) return;
+  const favs = loadSavedList(FAV_KEY).filter(x => x && x.campus && x.building && x.room);
+  const recents = loadSavedList(RECENT_KEY).filter(x => x && x.campus && x.building && x.room);
+  if (!favs.length && !recents.length) {
+    box.style.display = 'none'; box.innerHTML = ''; return;
+  }
+  const chip = (it, kind, i, cls) =>
+    `<button class="saved-chip ${cls || ''}" onclick="openSavedRoom('${kind}',${i})">${esc(it.label || `${it.building} · ${it.room}`)}</button>`;
+  let h = '';
+  if (favs.length) {
+    h += `<div class="saved-row"><span class="saved-label">收藏</span>`;
+    favs.forEach((it, i) => {
+      h += chip(it, 'fav', i, 'fav');
+      h += `<button class="saved-chip del" title="取消收藏" onclick="removeFavorite(${i})">×</button>`;
+    });
+    h += `</div>`;
+  }
+  if (recents.length) {
+    h += `<div class="saved-row"><span class="saved-label">最近</span>`;
+    recents.forEach((it, i) => { h += chip(it, 'recent', i, ''); });
+    h += `</div>`;
+  }
+  box.innerHTML = h;
+  box.style.display = 'block';
+}
+function toggleFavCurrent() {
+  if (!currentRoomView) return;
+  const list = loadSavedList(FAV_KEY);
+  const i = list.findIndex(x => x && roomKeyOf(x) === roomKeyOf(currentRoomView));
+  if (i >= 0) {
+    list.splice(i, 1);
+    saveSavedList(FAV_KEY, list);
+    toast('已取消收藏');
+  } else {
+    list.unshift({ ...currentRoomView });
+    saveSavedList(FAV_KEY, list.slice(0, 20));
+    toast('已收藏，首页可快速打开');
+  }
+  renderSavedRooms();
+  renderRoomDetail();
+}
+function removeFavorite(i) {
+  const list = loadSavedList(FAV_KEY);
+  if (i < 0 || i >= list.length) return;
+  list.splice(i, 1);
+  saveSavedList(FAV_KEY, list);
+  renderSavedRooms();
+  const top = navStack[navStack.length - 1];
+  if (top && top.level === 'room') renderRoomDetail();
+}
+async function openSavedRoom(kind, i) {
+  const list = loadSavedList(kind === 'fav' ? FAV_KEY : RECENT_KEY);
+  const it = list[i];
+  if (!it) return;
+  const sel = document.getElementById('sel-campus');
+  if (sel.value !== it.campus && index.campuses.includes(it.campus)) {
+    sel.value = it.campus;
+    await onCampusChange();
+  }
+  await navRoomDetail(it.campus, it.building, it.room);
+}
+
+// ── 现在第 N 节空教室 ──
+function buildingDisplay(campus, bkey) {
+  const meta = (index.buildingMeta?.[campus] || []).find(m => m.key === bkey);
+  return meta ? meta.display : bkey;
+}
+async function renderNowCard() {
+  const card = document.getElementById('now-card');
+  if (!card || !index) return;
+  const today = todayStr();
+  if (!Array.isArray(index.dates) || !index.dates.includes(today)) {
+    card.style.display = 'none'; nowCardSlot = null; return;
+  }
+  const slot = nowSlot();
+  if (!slot) { card.style.display = 'none'; nowCardSlot = null; return; }
+  const campus = currentCampus();
+  let data;
+  try { data = await loadDate(today); } catch (e) { card.style.display = 'none'; return; }
+  if (!data || !data[campus]) { card.style.display = 'none'; nowCardSlot = null; return; }
+  const byBld = [];
+  let total = 0;
+  for (const [bld, rooms] of Object.entries(data[campus])) {
+    let n = 0;
+    for (const periods of Object.values(rooms || {})) {
+      if (Array.isArray(periods) && periods.includes(slot.period)) n++;
+    }
+    if (n) { byBld.push({ bld, n }); total += n; }
+  }
+  byBld.sort((a, b) =>
+    (b.n - a.n) || buildingDisplay(campus, a.bld).localeCompare(buildingDisplay(campus, b.bld), 'zh'));
+  const top = byBld.slice(0, 3);
+  const startText = slot.time.split('-')[0] || '';
+  const isNow = slot.state === 'now';
+  const title = isNow ? `现在第 ${slot.period} 节` : `下一节：第 ${slot.period} 节`;
+  const sub = isNow
+    ? `${esc(campus)}校区 · ${total} 间教室这一节有空`
+    : `${esc(campus)}校区 · ${esc(startText)} 开始，这一节 ${total} 间教室有空`;
+  let h = `<div class="now-kicker">${isNow ? '今天 · 现在' : `今天 · ${esc(startText)} 开始`}</div>
+    <div class="now-title">${esc(title)}<span>${esc(slot.time)}</span></div>
+    <div class="now-sub">${total ? sub : `${esc(campus)}校区 · 这一节暂时没有空教室`}</div>`;
+  h += `<button class="now-go" onclick="gotoNowPeriod()">看本节空教室</button>`;
+  card.innerHTML = h;
+  card.style.display = '';
+  nowCardSlot = slot;
+}
+async function gotoNowPeriod() {
+  const today = todayStr();
+  if (!index.dates.includes(today)) return;
+  if (selDate !== today) pickDate(today);
+  const slot = nowSlot();
+  if (!slot) return;
+  switchMode('room');
+  const pSel = document.getElementById('sel-period');
+  const bSel = document.getElementById('sel-building-room');
+  if (pSel) pSel.value = String(slot.period);
+  if (bSel) bSel.value = '';
+  await queryFreeRooms();
+  const res = document.getElementById('results');
+  if (res && res.scrollIntoView) res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// 最长连续空闲段：这才是用户真正关心的（"我能在这儿待几节"）
+function longestFreeRuns(all, freeSet) {
+  const runs = [];
+  let start = null;
+  for (const p of all) {
+    if (freeSet.has(p)) {
+      if (start === null) start = p;
+    } else if (start !== null) {
+      runs.push({start, end: p - 1, len: p - start, label: `${index.periods[start]} ~ ${index.periods[p - 1].split('-')[1] || index.periods[p - 1]}`});
+      start = null;
+    }
+  }
+  if (start !== null) {
+    const last = all[all.length - 1];
+    runs.push({start, end: last, len: last - start + 1,
+      label: `${index.periods[start]} ~ ${index.periods[last].split('-')[1] || index.periods[last]}`});
+  }
+  return runs.sort((a, b) => b.len - a.len);
+}
+
+// M4：深链 —— 复制当前教室的可分享链接
+async function copyRoomLink() {
+  const top = navStack[navStack.length - 1];
+  if (!top || top.level !== 'room') return;
+  const url = new URL(location.href.split('?')[0]);
+  url.searchParams.set('campus', top.campus);
+  url.searchParams.set('bld', top.building);
+  url.searchParams.set('room', top.room);
+  url.searchParams.set('date', selDate);
+  const link = url.toString();
+
+  try {
+    await navigator.clipboard.writeText(link);
+    toast('链接已复制，发给同学点开即达');
+  } catch (e) {
+    // 剪贴板 API 在非 HTTPS 或旧浏览器不可用 → 退化成弹窗手动复制
+    const ta = document.createElement('textarea');
+    ta.value = link;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('链接已复制'); }
+    catch (e2) { prompt('手动复制此链接：', link); }
+    document.body.removeChild(ta);
+  }
+}
+
+function toast(msg) {
+  let t = document.getElementById('app-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'app-toast';
+    t.className = 'app-toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── 全局搜索 ──
+function clearGlobalSearch() {
+  const inp = document.getElementById('inp-global');
+  inp.value = '';
+  document.getElementById('search-clear').classList.remove('show');
+  document.getElementById('search-results').innerHTML = '';
+}
+
+async function doGlobalSearch() {
+  const inp = document.getElementById('inp-global');
+  const q = inp.value.trim();
+  const box = document.getElementById('search-results');
+  document.getElementById('search-clear').classList.toggle('show', !!q);
+  if (!q) { box.innerHTML = ''; return; }
+  if (!searchIdx) await loadSearch();
+
+  const hits = resolveQuery(q, currentCampus());
+  if (!hits.length) {
+    box.innerHTML = `<div class="empty-state" style="padding:20px 8px">
+      ${ICONS.empty}<div class="empty-title" style="font-size:13.5px;">没找到「${esc(q)}」</div>
+      <div class="empty-desc" style="font-size:12.5px;">试试只输楼号（如 9）或教室号（如 610）</div>
+    </div>`;
+    return;
+  }
+
+  let h = `<div class="suggest-hint">${hits.length} 个结果</div>`;
+  hits.forEach(r => {
+    const kindCls = r.type === 'room' ? 'sr-kind room' : 'sr-kind';
+    const kindTxt = r.type === 'room' ? '教室' : '教学楼';
+    const act = r.type === 'room'
+      ? `openResult('${esc(r.campus)}','${esc(r.building)}','${esc(r.room)}')`
+      : `openResult('${esc(r.campus)}','${esc(r.building)}','')`;
+    h += `<div class="sr-item" onclick="${act}">
+        <span><span class="srn">${esc(r.display)}</span><span class="srs">${esc(r.sub)}</span></span>
+        <span class="${kindCls}">${kindTxt}</span>
+      </div>`;
+  });
+  box.innerHTML = h;
+}
+
+function openResult(campus, building, room) {
+  const sel = document.getElementById('sel-campus');
+  if (sel.value !== campus) { sel.value = campus; }
+  if (room) navRoomDetail(campus, building, room);
+  else navBuildingRooms(building);
+}
+function renderFreshness(today, firstDate, lastDate, totalDays) {
+  const bar = document.getElementById('status-bar');
+  const txt = document.getElementById('status-text');
+  if (!bar || !txt) return;
+
+  let ok = true, msg = '';
+  if (!totalDays) {
+    ok = false;
+    msg = '暂未获取到可用数据，请稍后重试';
+  } else if (today < firstDate) {
+    ok = false;
+    msg = `数据自 ${firstDate} 起，尚未覆盖今天`;
+  } else if (today > lastDate) {
+    ok = false;
+    msg = `数据截至 ${lastDate}，未覆盖今天，请以教务处为准`;
+  } else {
+    msg = `已覆盖今天 · 共 ${totalDays} 天（${firstDate} ~ ${lastDate}）`;
+  }
+
+  // generated_at 是真正的抓取时间；updated 只是数据覆盖的最后一天，别混用
+  if (index && index.generated_at) {
+    const genDate = new Date(index.generated_at);
+    const p = n => String(n).padStart(2, '0');
+    const genText = isNaN(genDate.getTime()) ? null
+      : `${genDate.getFullYear()}-${p(genDate.getMonth() + 1)}-${p(genDate.getDate())} ${p(genDate.getHours())}:${p(genDate.getMinutes())}`;
+    if (genText) {
+      const ageH = Math.max(0, (Date.now() - genDate.getTime()) / 3600000);
+      if (ageH >= 36) {
+        ok = false;
+        msg += ` · 数据已 ${Math.floor(ageH / 24)} 天未更新（最后 ${genText}）`;
+      } else if (ageH >= 1) {
+        msg += ` · 最后更新 ${genText}（${Math.floor(ageH)} 小时前）`;
+      } else {
+        msg += ` · 最后更新 ${genText}`;
+      }
+    } else {
+      msg += ' · 抓取时间无法解析（旧版导出）';
+    }
+  } else {
+    msg += ' · 抓取时间未记录（旧版导出）';
+  }
+
+  txt.textContent = msg;
+  bar.className = 'status-bar ' + (ok ? 'ok' : 'warn');
+  bar.style.display = '';
+}
+
+// ═══════════════════════════════════════
+// PWA 安装引导
+// ═══════════════════════════════════════
+(function setupInstallPrompt() {
+  const bar = document.getElementById('install-bar');
+  const btnGo = document.getElementById('install-go');
+  const btnNo = document.getElementById('install-no');
+  if (!bar || !btnGo || !btnNo) return;
+
+  // 已安装（独立窗口）或用户已拒绝过 → 不打扰
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
+  try { if (localStorage.getItem('tust_install_dismissed')) return; } catch (e) {}
+
+  const dismiss = () => {
+    bar.style.display = 'none';
+    try { localStorage.setItem('tust_install_dismissed', '1'); } catch (e) {}
+  };
+
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    const txt = bar.querySelector('.txt');
+    if (txt) {
+      txt.innerHTML = isMobile
+        ? '<b>装到手机桌面</b>，像 App 一样一点就开，不用每次找链接。'
+        : '<b>装到桌面</b>，像 App 一样一点就开，不用每次找链接。';
+    }
+    bar.style.display = 'flex';
+  });
+
+  // iOS Safari 不支持 beforeinstallprompt，改为文字引导
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isHuawei = /HuaweiBrowser|HUAWEI/i.test(navigator.userAgent);
+  if (isIOS) {
+    bar.querySelector('.txt').innerHTML =
+      '<b>装到手机桌面</b>：点底部「分享」→「添加到主屏幕」，之后像 App 一样一点就开。';
+    btnGo.style.display = 'none';
+    setTimeout(() => { if (bar.style.display !== 'flex') bar.style.display = 'flex'; }, 2500);
+  } else if (isAndroid) {
+    // 华为浏览器等环境可能不发 beforeinstallprompt，保留菜单安装兜底。
+    setTimeout(() => {
+      if (bar.style.display === 'flex' || deferred) return;
+      bar.querySelector('.txt').innerHTML = isHuawei
+        ? '<b>装到手机桌面</b>：点浏览器菜单「⋮」→「添加到主屏幕」，以后像 App 一样打开。'
+        : '<b>装到手机桌面</b>：点浏览器菜单「⋮」→「安装应用」或「添加到主屏幕」。';
+      btnGo.style.display = 'none';
+      bar.style.display = 'flex';
+    }, 2500);
+  }
+
+  btnGo.onclick = async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const { outcome } = await deferred.userChoice;
+    deferred = null;
+    bar.style.display = 'none';
+    if (outcome !== 'accepted') dismiss();
+  };
+
+  btnNo.onclick = dismiss;
+})();
+
+// ═══════════════════════════════════════
+// Init
+// ═══════════════════════════════════════
+async function init() {
+  try {
+    const resp = await fetch(DATA + 'index.json');
+    index = await resp.json();
+  } catch (e) {
+    R(`<div class="empty-state">${ICONS.error}<div class="empty-title">加载失败</div><div class="empty-desc">无法读取数据，请检查网络连接</div><div style="margin-top:16px"><button class="btn" onclick="location.reload()" style="padding:10px 24px;border:none;background:var(--primary);color:#fff;border-radius:8px;font-size:14px;cursor:pointer">重试</button></div></div>`);
+    return;
+  }
+
+  // Campus selector
+  document.getElementById('sel-campus').innerHTML =
+    index.campuses.map(c => `<option>${c}</option>`).join('');
+  document.getElementById('sel-campus').onchange = onCampusChange;
+  // 默认校区：泰达（用户要求）
+  if (index.campuses.includes('泰达')) {
+    document.getElementById('sel-campus').value = '泰达';
+  }
+
+  // Period selectors
+  const periodOpts = Object.entries(index.periods).map(([p, t]) =>
+    `<option value="${p}">第${p}节 ${t}</option>`
+  ).join('');
+  document.getElementById('sel-period').innerHTML = periodOpts;
+  document.getElementById('sel-start').innerHTML = periodOpts;
+  document.getElementById('sel-end').innerHTML = periodOpts;
+  const lastP = Object.keys(index.periods).pop();
+  document.getElementById('sel-end').value = lastP;
+
+  // ═══ 数据覆盖范围与新鲜度 ═══
+  // 注意：index.updated = max(dates)，语义是「数据覆盖到最后一天」，并非抓取时间
+  const allDates = index.dates || [];
+  const firstDate = allDates[0] || '';
+  const lastDate = allDates[allDates.length - 1] || index.updated || '';
+  const today = todayStr();
+
+  document.getElementById('update-time').textContent = `覆盖 ${firstDate} ~ ${lastDate}`;
+
+  renderFreshness(today, firstDate, lastDate, allDates.length);
+
+  // 更新检测：与上次访问记录的覆盖终点比对
+  (function checkUpdate() {
+    try {
+      const fingerprint = `${lastDate}|${index.generated_at || ''}`;
+      const last = localStorage.getItem('tust_data_updated');
+      if (last && last !== fingerprint) {
+        document.getElementById('badge-update').style.display = '';
+      }
+      localStorage.setItem('tust_data_updated', fingerprint);
+    } catch(e) { /* localStorage may be blocked */ }
+  })();
+
+  // Date navigation
+  buildDateNav();
+  goToday();
+
+  // Load buildings for default campus
+  await onCampusChange();
+
+  // Autocomplete（旧「查教室空闲时段」模式保留）
+  document.getElementById('inp-classroom').oninput = function() {
+    clearTimeout(this._acTimer);
+    const q = this.value.trim();
+    if (q.length < 1) return;
+    this._acTimer = setTimeout(() => autoComplete(q), 300);
+  };
+
+  // M2 全局搜索：输入即搜（防抖 200ms），回车直达第一个结果
+  const gi = document.getElementById('inp-global');
+  gi.onfocus = function() {
+    if (!searchIdx) loadSearch().catch(() => {});
+  };
+  gi.oninput = function() {
+    clearTimeout(this._t);
+    const v = this.value;
+    this._t = setTimeout(() => doGlobalSearch(), 200);
+  };
+  gi.onkeydown = function(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    clearTimeout(this._t);
+    doGlobalSearch().then(() => {
+      const first = document.querySelector('#search-results .sr-item');
+      if (first) first.click();
+    });
+  };
+
+  // M4 深链：带参链接直接落到对应层级（装到桌面后点开即达）
+  //   ?campus=泰达&bld=9-&room=16阶梯(d)&date=2026-10-19  → 教室时段
+  //   ?campus=泰达&bld=9-&date=...                        → 该楼教室列表
+  //   ?room=9-16&date=...                                 → 友好写法，自动解析
+  // 解析一律走 M1 的 resolveQuery，宁可退回首页也不编造不存在的教室。
+  const deep = await consumeDeepLink();
+
+  // M2：默认进入「选教室」第一层（有深链则落到深链指定层级）
+  if (mode === 'browse' && !deep) await navBuildings();
+
+  _ready = true;
+  renderSavedRooms();
+  await renderNowCard();
+  if (!window.__nowCardTimer) {
+    window.__nowCardTimer = setInterval(() => {
+      if (document.visibilityState !== 'hidden') renderNowCard();
+    }, 60000);
+  }
+}
+
+async function consumeDeepLink() {
+  const p = new URLSearchParams(location.search);
+  const wantCampus = p.get('campus');
+  const wantBld = p.get('bld');
+  const wantRoom = p.get('room');
+  const wantDate = p.get('date');
+  if (!wantRoom && !wantBld) return false;
+
+  // 日期：校验必须在 index.dates 里，否则回落今天
+  if (wantDate && (index.dates || []).includes(wantDate)) pickDate(wantDate);
+
+  if (wantCampus && index.campuses.includes(wantCampus)) {
+    document.getElementById('sel-campus').value = wantCampus;
+  }
+  const campus = document.getElementById('sel-campus').value;
+  if (!searchIdx) await loadSearch();
+
+  // 楼栋：允许友好写法（9 / 9号楼），但最终必须落到真实键
+  let bld = wantBld;
+  if (bld) {
+    const cand = resolveQuery(bld, campus).find(r => r.type === 'building');
+    bld = cand ? cand.building : bld;
+  }
+
+  // 教室：未指定 bld 时先按教室名反查所在楼
+  let room = wantRoom;
+  if (room && !bld) {
+    const hits = resolveQuery(room, campus).filter(r => r.type === 'room');
+    if (hits.length) { bld = hits[0].building; room = hits[0].room; }
+  }
+
+  // 楼栋真实存在性校验：不存在就退回首页，别显示空壳
+  const bldExists = bld && (index.buildings?.[campus] || []).includes(bld);
+  if (!bldExists) { await navBuildings(); return false; }
+
+  if (room) {
+    const roomExists = searchIdx.some(r => r.c === campus && r.b === bld && r.r === room);
+    if (roomExists) { await navRoomDetail(campus, bld, room); return true; }
+  }
+  await navBuildingRooms(bld);
+  return true;
+}
+
+// ═══════════════════════════════════════
+// Date Navigation
+// ═══════════════════════════════════════
+function buildDateNav() {
+  const scroll = document.getElementById('date-scroll');
+  scroll.innerHTML = index.dates.map(d => {
+    const dt = new Date(d + 'T00:00:00');
+    const mmdd = `${dt.getMonth()+1}/${dt.getDate()}`;
+    const wd = WDAY[dt.getDay()];
+    return `<div class="date-chip" data-date="${d}" onclick="pickDate('${d}')">
+      <div>${mmdd}</div><div class="day-label">${wd}</div>
+    </div>`;
+  }).join('');
+}
+
+function pickDate(d) {
+  selDate = d;
+  document.querySelectorAll('.date-chip').forEach(el => {
+    el.classList.toggle('active', el.dataset.date === d);
+  });
+  // Scroll into view
+  const chip = document.querySelector(`.date-chip[data-date="${d}"]`);
+  if (chip) chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  // M2：日期变了，三层导航的空闲状态要跟着重算
+  if (_ready && mode === 'browse') renderNavStack();
+}
+
+function shiftDate(dir) {
+  const idx = index.dates.indexOf(selDate);
+  if (idx < 0) return;
+  const newIdx = Math.max(0, Math.min(index.dates.length - 1, idx + dir));
+  pickDate(index.dates[newIdx]);
+}
+
+function goToday() {
+  const today = todayStr();
+  if (index.dates.includes(today)) {
+    pickDate(today);
+  } else {
+    // Pick closest available date (first date in index)
+    pickDate(index.dates[0]);
+  }
+}
+
+// ═══════════════════════════════════════
+// Data Loading
+// ═══════════════════════════════════════
+async function loadDate(d) {
+  if (dateCache[d]) return dateCache[d];
+  // Cancel any in-flight request
+  if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
+  abortCtrl = new AbortController();
+  try {
+    const resp = await fetch(DATA + d + '.json', { signal: abortCtrl.signal });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    // LRU eviction
+    dateCache[d] = data;
+    dateCacheOrder.push(d);
+    while (dateCacheOrder.length > DATE_CACHE_MAX) {
+      const old = dateCacheOrder.shift();
+      delete dateCache[old];
+    }
+    abortCtrl = null;
+    return data;
+  } catch (e) {
+    if (e.name === 'AbortError') return null;
+    throw e;
+  }
+}
+
+async function loadSearch() {
+  if (searchIdx) return searchIdx;
+  const resp = await fetch(DATA + 'search.json');
+  searchIdx = await resp.json();
+  return searchIdx;
+}
+
+function getPeriods() {
+  return Object.keys(index.periods).map(Number);
+}
+
+// ═══════════════════════════════════════
+// Building Selector
+// ═══════════════════════════════════════
+async function onCampusChange() {
+  const campus = document.getElementById('sel-campus').value;
+  const blds = index.buildings[campus] || [];
+  const opts = blds.map(b => `<option>${b}</option>`).join('');
+  document.getElementById('sel-building-room').innerHTML = '<option value="">全部</option>' + opts;
+  document.getElementById('sel-building-range').innerHTML = '<option value="">全部</option>' + opts;
+  R(''); // clear old results from previous campus
+  // M2：切换校区要回到第一层，且重跑当前搜索
+  if (_ready && mode === 'browse') { navStack = []; await renderBuildings(); }
+  const q = document.getElementById('inp-global');
+  if (q && q.value.trim()) doGlobalSearch();
+  if (_ready) renderNowCard();
+}
+
+// ═══════════════════════════════════════
+// Mode Switch
+// ═══════════════════════════════════════
+function switchMode(m) {
+  mode = m;
+  document.querySelectorAll('.toggle-row button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + m);
+  if (btn) btn.classList.add('active');
+  ['browse','room','range','classroom'].forEach(x => {
+    const p = document.getElementById('panel-' + x);
+    if (p) p.style.display = x === m ? '' : 'none';
+  });
+  if (m !== 'browse') {
+    R('');
+  } else if (navStack.length) {
+    renderNavStack();
+  } else {
+    // 关键兜底：navStack 空时（如从其他模式切回、或深链解析失败后），
+    // 必须主动建第一层。否则面板显示但内容空白 —— 用户看到白屏。
+    navBuildings();
+  }
+}
+
+// 按导航栈重绘（切换日期 / 切换校区后用）
+async function renderNavStack() {
+  const top = navStack[navStack.length - 1];
+  if (!top) return navBuildings();
+  if (top.level === 'buildings') return renderBuildings();
+  if (top.level === 'rooms') return renderRooms();
+  if (top.level === 'room') return renderRoomDetail();
+}
+
+// ═══════════════════════════════════════
+// Autocomplete
+// ═══════════════════════════════════════
+async function autoComplete(q) {
+  const campus = document.getElementById('sel-campus').value;
+  const sidx = await loadSearch();
+  const ql = q.toLowerCase();
+  // Exact match first, then contains, then building prefix match
+  let results = sidx.filter(r => r.r === q && r.c === campus);
+  if (results.length < 5) {
+    const contains = sidx.filter(r => r.r.toLowerCase().includes(ql) && r.c === campus && !results.includes(r));
+    results = results.concat(contains);
+  }
+  // Smart decompose: "9-12" → building "9-" + room "12"
+  const m = q.match(/^(\d+)[-—](\d+.*)$/);
+  if (m && results.length < 8) {
+    const bldPrefix = m[1], roomPart = m[2].toLowerCase();
+    const smart = sidx.filter(r =>
+      r.c === campus && (r.b.startsWith(bldPrefix + '-') || r.b.includes(bldPrefix)) &&
+      r.r.toLowerCase().includes(roomPart) && !results.includes(r)
+    );
+    results = results.concat(smart);
+  }
+  const dl = document.getElementById('classroom-suggestions');
+  dl.innerHTML = results.slice(0, 10).map(r =>
+    `<option value="${esc(r.r)}">${esc(r.b)} — ${esc(r.c)}</option>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════
+// Search Suggestions (for not-found fallback)
+// ═══════════════════════════════════════
+async function searchSuggestions(name, campus) {
+  const sidx = await loadSearch();
+  const nl = name.toLowerCase();
+  let results = sidx.filter(r => r.r.toLowerCase().includes(nl) && r.c === campus);
+  const m = name.match(/^(\d+)[-—](\d+.*)$/);
+  if (m) {
+    const bp = m[1], rp = m[2].toLowerCase();
+    const smart = sidx.filter(r =>
+      r.c === campus && (r.b.startsWith(bp + '-') || r.b.includes(bp)) &&
+      r.r.toLowerCase().includes(rp) && !results.includes(r)
+    );
+    results = results.concat(smart);
+  }
+  return results.slice(0, 8);
+}
+
+// ═══════════════════════════════════════
+// Mode 1: Free Rooms by Period
+// ═══════════════════════════════════════
+async function queryFreeRooms() {
+  if (!_ready) return;
+  if (!selDate) { R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">请选择日期</div></div>`); return; }
+  const campus = document.getElementById('sel-campus').value;
+  const period = parseInt(document.getElementById('sel-period').value);
+  const building = document.getElementById('sel-building-room').value;
+
+  R(L());
+  try {
+    const data = await loadDate(selDate);
+    if (!data || !data[campus]) {
+      R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">${selDate} 暂无数据</div></div>`);
+      return;
+    }
+
+    // Collect free rooms for this period
+    const groups = {};
+    for (const [bld, rooms] of Object.entries(data[campus])) {
+      if (building && bld !== building) continue;
+      const free = Object.entries(rooms).filter(([_, periods]) => periods.includes(period)).map(([rn, _]) => rn);
+      if (free.length) groups[bld] = free;
+    }
+
+    const total = Object.values(groups).reduce((s, r) => s + r.length, 0);
+    if (!total) {
+      R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">第${period}节无空闲教室</div><div class="empty-desc">${selDate} · ${campus}校区 · ${building || '全部'}</div></div>`);
+      return;
+    }
+
+    let html = '';
+    for (const [bld, rooms] of Object.entries(groups)) {
+      html += `<div class="result-card">
+        <div class="room-name">${esc(bld)}</div>
+        <div class="room-count">${rooms.length} 间空闲</div>
+        <div class="room-list">${rooms.map(r => esc(r)).join('、')}</div>
+      </div>`;
+    }
+    R(html);
+  } catch (e) {
+    R(`<div class="empty-state">${ICONS.error}<div class="empty-title">加载失败</div><div class="empty-desc">网络请求失败，请重试</div></div>`);
+  }
+}
+
+// ═══════════════════════════════════════
+// Mode 2: Continuously Free Rooms
+// ═══════════════════════════════════════
+async function queryFreeRange() {
+  if (!_ready) return;
+  if (!selDate) { R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">请选择日期</div></div>`); return; }
+  const campus = document.getElementById('sel-campus').value;
+  const start = parseInt(document.getElementById('sel-start').value);
+  const end = parseInt(document.getElementById('sel-end').value);
+  const building = document.getElementById('sel-building-range').value;
+
+  if (start > end) {
+    R(`<div class="empty-state">${ICONS.error}<div class="empty-title">起始节次不能大于结束节次</div></div>`);
+    return;
+  }
+
+  R(L());
+  try {
+    const data = await loadDate(selDate);
+    if (!data || !data[campus]) {
+      R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">${selDate} 暂无数据</div></div>`);
+      return;
+    }
+
+    const range = [];
+    for (let p = start; p <= end; p++) range.push(p);
+    const results = [];
+
+    for (const [bld, rooms] of Object.entries(data[campus])) {
+      if (building && bld !== building) continue;
+      const bldResults = [];
+      for (const [rn, periods] of Object.entries(rooms)) {
+        if (range.every(p => periods.includes(p))) {
+          bldResults.push(rn);
+        }
+      }
+      if (bldResults.length) results.push({ building: bld, rooms: bldResults });
+    }
+
+    const total = results.reduce((s, r) => s + r.rooms.length, 0);
+    if (!total) {
+      R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">第${start}-${end}节无连续空闲教室</div><div class="empty-desc">${selDate} · ${campus}校区</div></div>`);
+      return;
+    }
+
+    let html = '';
+    for (const r of results) {
+      html += `<div class="result-card">
+        <div class="room-name">${esc(r.building)}</div>
+        <div class="room-count">${r.rooms.length} 间连续空闲</div>
+        <div class="room-list">${r.rooms.map(rn => esc(rn)).join('、')}</div>
+      </div>`;
+    }
+    R(html);
+  } catch (e) {
+    R(`<div class="empty-state">${ICONS.error}<div class="empty-title">加载失败</div><div class="empty-desc">网络请求失败，请重试</div></div>`);
+  }
+}
+
+// ═══════════════════════════════════════
+// Mode 3: Classroom Slot Check
+// ═══════════════════════════════════════
+async function queryClassroomSlots() {
+  if (!_ready) return;
+  if (!selDate) { R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">请选择日期</div></div>`); return; }
+  const campus = document.getElementById('sel-campus').value;
+  const name = document.getElementById('inp-classroom').value.trim();
+  if (!name) {
+    R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">请输入教室名称</div></div>`);
+    return;
+  }
+
+  R(L());
+  try {
+    const data = await loadDate(selDate);
+    if (!data || !data[campus]) {
+      R(`<div class="empty-state">${ICONS.empty}<div class="empty-title">${selDate} 暂无数据</div></div>`);
+      return;
+    }
+
+    // 1) 精确匹配当天空闲数据
+    let foundBld = null, foundPeriods = [], resolvedName = name;
+    for (const [bld, rooms] of Object.entries(data[campus] || {})) {
+      if (rooms[name]) {
+        foundBld = bld;
+        foundPeriods = rooms[name];
+        break;
+      }
+    }
+
+    // 2) 未精确命中：用搜索索引智能解析
+    //    支持 "9-3" → 9-楼 3号阶梯、"3阶梯" 模糊匹配 "3阶梯(d)" 等
+    if (!foundBld) {
+      const sug = await searchSuggestions(name, campus);
+      // 选最匹配：精确 → 拆解法房号严格相等 → 教室名以输入开头 → 兜底首个
+      const _m = name.match(/^(\d+)[-—](\d+.*)$/);
+      const _rp = _m ? _m[2] : null;
+      const pick = sug.find(r => r.r === name)
+        || (_rp && sug.find(r => { const mm = r.r.match(/^(\d+)/); return mm && mm[1] === _rp; }))
+        || sug.find(r => r.r.startsWith(name))
+        || sug[0];
+      if (pick) {
+        resolvedName = pick.r;
+        foundBld = pick.b;
+        const rooms = (data[campus] || {})[foundBld] || {};
+        foundPeriods = rooms[resolvedName] || []; // 空 = 今天无空闲（全天占用/未排课）
+      }
+    }
+
+    // 3) 仍解析不出 → 真正的找不到，展示建议
+    if (!foundBld) {
+      const sug = await searchSuggestions(name, campus);
+      let html = `<div class="empty-state">${ICONS.error}<div class="empty-title">找不到 "${esc(name)}"</div><div class="empty-desc">名称不完全匹配，试试下面的建议</div></div>`;
+      if (sug.length) {
+        html += `<div style="margin-top:12px;"><div class="suggest-hint">是不是想找这些？点击可查：</div>`;
+        for (const s of sug) {
+          html += `<span class="suggest-chip" onclick="document.getElementById('inp-classroom').value='${esc(s.r)}';queryClassroomSlots();">${esc(s.r)}<small> ${esc(s.b)}</small></span>`;
+        }
+        html += `</div>`;
+      }
+      R(html);
+      return;
+    }
+
+    // 4) 渲染结果（foundPeriods 为空 = 今天无空闲时段）
+    const allPeriods = getPeriods();
+    const freeSet = new Set(foundPeriods);
+    const totalPeriods = allPeriods.length;
+
+    let chips = '';
+    for (const p of allPeriods) {
+      chips += `<span class="slot-chip ${freeSet.has(p) ? 'free' : 'busy'}">${p}</span>`;
+    }
+
+    let html = `<div class="result-card">
+      <div class="room-name">${esc(resolvedName)}</div>
+      <div class="room-sub">${esc(selDate)} · ${esc(campus)}校区 · ${esc(foundBld)}</div>
+      <div class="slot-bar">${chips}</div>
+    </div>`;
+
+    if (foundPeriods.length === 0) {
+      html += `<div class="detail-card busy">
+        <div class="detail-head" style="color:#DC2626;">今天无空闲时段（全天占用或未排课）</div>
+      </div>`;
+    } else {
+      const freeList = allPeriods.filter(p => freeSet.has(p));
+      const busyList = allPeriods.filter(p => !freeSet.has(p));
+      if (freeList.length) {
+        html += `<div class="detail-card free">
+          <div class="detail-head" style="color:#15803D;">空闲 (${freeList.length}/${totalPeriods})</div>
+          <div class="period-tags">
+            ${freeList.map(p => `<span class="period-tag free">第${p}节 ${index.periods[p]}</span>`).join('')}
+          </div>
+        </div>`;
+      }
+      if (busyList.length) {
+        html += `<div class="detail-card busy">
+          <div class="detail-head" style="color:#DC2626;">占用 (${busyList.length}/${totalPeriods})</div>
+          <div class="period-tags">
+            ${busyList.map(p => `<span class="period-tag busy">第${p}节 ${index.periods[p]}</span>`).join('')}
+          </div>
+        </div>`;
+      }
+    }
+
+    R(html);
+  } catch (e) {
+    R(`<div class="empty-state">${ICONS.error}<div class="empty-title">加载失败</div><div class="empty-desc">网络请求失败，请重试</div></div>`);
+  }
+}
+
+// ═══════════════════════════════════════
+// Service Worker
+// ═══════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  const registerSW = () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  };
+  registerSW();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    navigator.serviceWorker.getRegistration().then(reg => {
+      if (reg) reg.update().catch(() => {});
+    }).catch(() => {});
+  });
+}
+
+init();
+</script>
+</body>
+</html>
