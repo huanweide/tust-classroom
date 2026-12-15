@@ -15,6 +15,22 @@ PY = sys.executable
 NODE = "C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-6/node.exe"
 
 PASS = FAIL = 0
+
+
+def run_capture(args, cwd=ROOT):
+    """以字节读取子进程，兼容 Windows 中文代码页和 UTF-8 输出。"""
+    r = subprocess.run(args, capture_output=True, cwd=cwd)
+    def decode(data):
+        raw = data or b""
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return raw.decode("gbk", errors="replace")
+    out = decode(r.stdout)
+    err = decode(r.stderr)
+    return r.returncode, out, err
+
+
 def chk(name, cond, extra=""):
     global PASS, FAIL
     if cond:
@@ -32,11 +48,10 @@ def main():
 
     # ── ① 数据层回归 ──
     print("\n[①] 数据层归一化回归（35 项）")
-    r = subprocess.run([PY, os.path.join(ROOT, "test_normalize.py")],
-                       capture_output=True, text=True, encoding="utf-8")
-    m = re.search(r"结果：(\d+) 通过 / (\d+) 失败", r.stdout)
+    rc, stdout, stderr = run_capture([PY, os.path.join(ROOT, "test_normalize.py")])
+    m = re.search(r"结果：(\d+) 通过 / (\d+) 失败", stdout)
     chk("test_normalize.py 全绿", m and int(m.group(2)) == 0,
-        (r.stdout + r.stderr)[-400:] if not m else "")
+        (stdout + stderr)[-400:] if not m else "")
 
     # ── ② 导出契约：静态 JSON 字段是否齐备 ──
     print("\n[②] 导出契约（前端依赖的字段必须存在）")
@@ -124,11 +139,10 @@ def main():
     if not os.path.exists(e2e):
         chk("E2E 脚本存在", False)
     else:
-        r = subprocess.run([NODE, e2e], capture_output=True, text=True,
-                           encoding="utf-8", cwd=ROOT)
-        m = re.search(r"结果：(\d+) 通过 / (\d+) 失败", r.stdout)
+        rc, stdout, stderr = run_capture([NODE, e2e])
+        m = re.search(r"结果：(\d+) 通过 / (\d+) 失败", stdout)
         chk("test_e2e_browse.mjs 全绿", m and int(m.group(2)) == 0,
-            (r.stdout + r.stderr)[-600:] if not m else f"{m.group(1)} 项")
+            (stdout + stderr)[-600:] if not m else f"{m.group(1)} 项")
 
     # ── ⑥ 安全闸门 ──
     print("\n[⑥] 导出安全闸门")
@@ -145,15 +159,12 @@ def main():
         exp.count("def _build_building_meta") == 1)
     chk("meta_only.py 存在（本地数据不全时只补元数据）",
         os.path.exists(os.path.join(ROOT, "meta_only.py")))
-    r = subprocess.run([PY, os.path.join(ROOT, "meta_only.py"), "--dry-run"],
-                       capture_output=True, text=True, encoding="utf-8")
+    rc, stdout, stderr = run_capture([PY, os.path.join(ROOT, "meta_only.py"), "--dry-run"])
     chk("meta_only dry-run 可运行且不写盘",
-        r.returncode == 0 and "dry-run" in r.stdout, (r.stdout + r.stderr)[-300:])
-    r = subprocess.run([PY, "-m", "campusfree", "export", "--school", "tust"],
-                       capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+        rc == 0 and "dry-run" in stdout, (stdout + stderr)[-300:])
+    rc, stdout, stderr = run_capture([PY, "-m", "campusfree", "export", "--school", "tust"])
     chk("裸跑导出会被闸门拦下（本地库 40 天 < 线上 130 天）",
-        r.returncode != 0 and "FATAL" in (r.stdout + r.stderr),
-        f"rc={r.returncode}")
+        rc != 0 and "FATAL" in (stdout + stderr), f"rc={rc}")
 
     # ── ⑧ 爬取运维脚本 ──
     print("\n[⑧] 爬取运维脚本（覆盖旧数据 / 只读模式）")
@@ -165,15 +176,13 @@ def main():
     chk("体检用只读连接（mode=ro）", "mode=ro" in rc)
     chk("爬完有自校验（防止静默数据丢失）", "verify_after_crawl" in rc)
     chk("默认不清理历史数据（保护线上资产）", "prune_days" in rc)
-    r = subprocess.run([PY, os.path.join(ROOT, "refresh_crawl.py"), "--dry-run"],
-                       capture_output=True, text=True, encoding="utf-8")
-    chk("dry-run 可运行且不写库", r.returncode == 0 and "dry-run" in r.stdout,
-        (r.stdout + r.stderr)[-300:])
-    r = subprocess.run([PY, os.path.join(ROOT, "test_refresh_crawl.py")],
-                       capture_output=True, text=True, encoding="utf-8")
-    m = re.search(r"结果：(\d+) 通过 / (\d+) 失败", r.stdout)
+    rc, stdout, stderr = run_capture([PY, os.path.join(ROOT, "refresh_crawl.py"), "--dry-run"])
+    chk("dry-run 可运行且不写库", rc == 0 and "dry-run" in stdout,
+        (stdout + stderr)[-300:])
+    rc, stdout, stderr = run_capture([PY, os.path.join(ROOT, "test_refresh_crawl.py")])
+    m = re.search(r"结果：(\d+) 通过 / (\d+) 失败", stdout)
     chk("test_refresh_crawl.py 全绿", m and int(m.group(2)) == 0,
-        (r.stdout + r.stderr)[-400:] if not m else f"{m.group(1)} 项")
+        (stdout + stderr)[-400:] if not m else f"{m.group(1)} 项")
 
     # ── ⑩ 推送辅助脚本 ──
     print("\n[⑩] 推送辅助（DNS 不通时的通道）")
@@ -188,9 +197,8 @@ def main():
 
     # ── ⑨ 凭据扫描 ──
     print("\n[⑨] 凭据扫描")
-    r = subprocess.run(["git", "diff", "--cached", "--name-only"],
-                       capture_output=True, text=True, cwd=ROOT)
-    staged = [f for f in r.stdout.split() if f]
+    rc, stdout, stderr = run_capture(["git", "diff", "--cached", "--name-only"])
+    staged = [f for f in stdout.split() if f]
     hit = []
     for f in staged:
         p = os.path.join(ROOT, f)

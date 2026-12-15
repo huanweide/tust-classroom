@@ -55,9 +55,11 @@ class TUSTCrawlerPW:
             sys.exit(1)
 
         if day_range is not None:
-            options = RunOptions.from_range(day_range[0], day_range[1])
+            # 命令行 --range 的语义是「刷新这段日期」：不能因为已有数据就整天跳过
+            options = RunOptions.from_range(day_range[0], day_range[1], resume=False)
         elif auto:
-            options = RunOptions(auto_expand=True, clear_before_today=True, building_gap=0.3)
+            # 自动模式不清历史：历史数据是线上资产，不能因为这轮从今天开始爬就删掉
+            options = RunOptions(auto_expand=True, building_gap=0.3)
         else:
             options = RunOptions(day_offsets=[dayoffset], building_gap=0.3)
         if date_str:

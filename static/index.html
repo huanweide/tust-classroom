@@ -367,6 +367,42 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
 .install-bar .no { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
 .install-bar .no:hover { background: var(--bg); }
 
+/* 现在第 N 节快捷卡片 */
+.now-card {
+  background: linear-gradient(135deg, var(--primary-light), var(--card));
+  border: 1px solid var(--primary-border); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.now-card .now-kicker { font-size: 11.5px; font-weight: 600; color: var(--primary); letter-spacing: 0.02em; }
+.now-card .now-title { font-size: 16px; font-weight: 700; margin-top: 3px; }
+.now-card .now-title span { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+.now-card .now-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
+.now-card .now-blds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.now-card .now-chip {
+  font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--primary-border); color: var(--text-secondary);
+}
+.now-card .now-go {
+  width: 100%; margin-top: 10px; padding: 10px 14px; border: none; border-radius: 8px;
+  background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: background 0.15s;
+}
+.now-card .now-go:hover { background: var(--primary-hover); }
+.now-card .now-go:active { transform: scale(0.99); }
+
+/* 最近查看 / 收藏 */
+.saved-box { display: none; margin-bottom: 12px; }
+.saved-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.saved-label { font-size: 11.5px; color: var(--text-muted); flex: none; min-width: 48px; }
+.saved-chip {
+  font-family: inherit; font-size: 12px; padding: 5px 9px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.15s;
+}
+.saved-chip:hover { border-color: var(--primary-border); background: var(--primary-light); color: var(--primary); }
+.saved-chip.fav { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
+.saved-chip.del { padding: 5px 7px; color: var(--text-muted); }
+
 /* Footer · 三项说明 */
 .footer .notes { margin-top: 14px; text-align: left; display: inline-block; font-size: 11.5px; line-height: 2; max-width: 100%; }
 .footer .notes .n { color: var(--text-muted); }
@@ -420,6 +456,9 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
     </div>
   </div>
 
+  <!-- 现在第 N 节快捷卡片（init 后填充） -->
+  <div class="now-card" id="now-card" style="display:none"></div>
+
   <!-- Global Search · M2：搜索对所有模式生效（M3 联通） -->
   <div class="card">
     <label>找教室</label>
@@ -429,6 +468,9 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
     </div>
     <div id="search-results" class="search-res"></div>
   </div>
+
+  <!-- 最近查看 / 我的收藏（localStorage，本地可见） -->
+  <div class="saved-box" id="saved-box"></div>
 
   <!-- Mode Toggle -->
   <div class="toggle-row">
@@ -550,6 +592,8 @@ const ICONS = {
 let _ready = false;
 let navStack = [];          // 导航栈：[{level, campus, building, room}]
 let NAV_FOLD = { roomsOpen: false };  // 教室列表超 15 间时折叠
+let currentRoomView = null; // 当前教室详情 {campus, building, room, label}
+let nowCardSlot = null;     // 「现在」卡片当前展示的节次
 
 // ═══════════════════════════════════════
 // M1 解析器（JS 镜像版）
@@ -925,6 +969,11 @@ async function renderRoomDetail() {
   // 当前节次（仅当选的就是今天时才有意义）
   const nowPeriod = selDate === todayStr() ? currentPeriod() : null;
 
+  // 记录最近查看 + 收藏状态（只存本地，不上传）
+  currentRoomView = { campus, building, room, label: `${dispBld} · ${dispRoom}` };
+  rememberRecentRoom(currentRoomView);
+  const faved = isFavoriteRoom(currentRoomView);
+
   let h = renderBreadcrumb([
     {label: `${campus}校区`, act: 'navBuildings()'},
     {label: dispBld, act: `navBuildingRooms('${esc(building).replace(/'/g,"\\'")}')`},
@@ -937,6 +986,7 @@ async function renderRoomDetail() {
       <div class="room-sub">${esc(selDate)} ${esc(weekdayCn(selDate))} · ${esc(campus)}校区 · ${esc(dispBld)}</div>
       <div class="room-actions">
         <button class="mini-btn" onclick="copyRoomLink()">复制此教室链接</button>
+        <button class="mini-btn" onclick="toggleFavCurrent()">${faved ? '★ 已收藏' : '☆ 收藏'}</button>
         <button class="mini-btn ghost" onclick="goToday()">回到今天</button>
       </div>
     </div>`;
@@ -971,6 +1021,7 @@ async function renderRoomDetail() {
 
   box.innerHTML = h;
   document.getElementById('results').innerHTML = '';
+  renderSavedRooms();
 }
 
 // 当前节次（按 config.PERIODS 的时间区间判断，13 节）
@@ -987,7 +1038,31 @@ function currentPeriod() {
 }
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function toMinutes(t) {
+  const [h, m] = String(t || '').split(':').map(Number);
+  return (Number.isFinite(h) && Number.isFinite(m)) ? h * 60 + m : null;
+}
+
+// 当前在上课区间内 → state='now'；否则找下一节 → state='next'；今天课都结束 → null
+function nowSlot() {
+  if (!index || !index.periods) return null;
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const slots = Object.entries(index.periods).map(([p, t]) => {
+    const [a, b] = String(t).split('-');
+    return { period: Number(p), time: String(t), start: toMinutes(a), end: toMinutes(b) };
+  }).filter(s => s.start !== null && s.end !== null).sort((a, b) => a.period - b.period);
+  const cur = slots.find(s => mins >= s.start && mins <= s.end);
+  if (cur) return { ...cur, state: 'now' };
+  const next = slots.find(s => mins < s.start);
+  if (next) return { ...next, state: 'next' };
+  return null;
 }
 
 function weekdayCn(d) {
@@ -998,6 +1073,156 @@ function weekdayCn(d) {
 // "08:20-09:05" → "08:20"（时间轴格子放不下整段）
 function timeRangeShort(t) {
   return String(t).split('-')[0] || '';
+}
+
+// ── 最近查看 / 收藏（只存本机 localStorage，不上传）──
+const RECENT_KEY = 'tust_recent_rooms';
+const FAV_KEY = 'tust_fav_rooms';
+function loadSavedList(key) {
+  try {
+    const a = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+function saveSavedList(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+}
+function roomKeyOf(it) { return [it.campus, it.building, it.room].join('|'); }
+function rememberRecentRoom(it) {
+  const list = loadSavedList(RECENT_KEY).filter(x => x && roomKeyOf(x) !== roomKeyOf(it));
+  list.unshift({ campus: it.campus, building: it.building, room: it.room, label: it.label });
+  saveSavedList(RECENT_KEY, list.slice(0, 8));
+}
+function isFavoriteRoom(it) {
+  return loadSavedList(FAV_KEY).some(x => x && roomKeyOf(x) === roomKeyOf(it));
+}
+function renderSavedRooms() {
+  const box = document.getElementById('saved-box');
+  if (!box) return;
+  const favs = loadSavedList(FAV_KEY).filter(x => x && x.campus && x.building && x.room);
+  const recents = loadSavedList(RECENT_KEY).filter(x => x && x.campus && x.building && x.room);
+  if (!favs.length && !recents.length) {
+    box.style.display = 'none'; box.innerHTML = ''; return;
+  }
+  const chip = (it, kind, i, cls) =>
+    `<button class="saved-chip ${cls || ''}" onclick="openSavedRoom('${kind}',${i})">${esc(it.label || `${it.building} · ${it.room}`)}</button>`;
+  let h = '';
+  if (favs.length) {
+    h += `<div class="saved-row"><span class="saved-label">收藏</span>`;
+    favs.forEach((it, i) => {
+      h += chip(it, 'fav', i, 'fav');
+      h += `<button class="saved-chip del" title="取消收藏" onclick="removeFavorite(${i})">×</button>`;
+    });
+    h += `</div>`;
+  }
+  if (recents.length) {
+    h += `<div class="saved-row"><span class="saved-label">最近</span>`;
+    recents.forEach((it, i) => { h += chip(it, 'recent', i, ''); });
+    h += `</div>`;
+  }
+  box.innerHTML = h;
+  box.style.display = 'block';
+}
+function toggleFavCurrent() {
+  if (!currentRoomView) return;
+  const list = loadSavedList(FAV_KEY);
+  const i = list.findIndex(x => x && roomKeyOf(x) === roomKeyOf(currentRoomView));
+  if (i >= 0) {
+    list.splice(i, 1);
+    saveSavedList(FAV_KEY, list);
+    toast('已取消收藏');
+  } else {
+    list.unshift({ ...currentRoomView });
+    saveSavedList(FAV_KEY, list.slice(0, 20));
+    toast('已收藏，首页可快速打开');
+  }
+  renderSavedRooms();
+  renderRoomDetail();
+}
+function removeFavorite(i) {
+  const list = loadSavedList(FAV_KEY);
+  if (i < 0 || i >= list.length) return;
+  list.splice(i, 1);
+  saveSavedList(FAV_KEY, list);
+  renderSavedRooms();
+  const top = navStack[navStack.length - 1];
+  if (top && top.level === 'room') renderRoomDetail();
+}
+async function openSavedRoom(kind, i) {
+  const list = loadSavedList(kind === 'fav' ? FAV_KEY : RECENT_KEY);
+  const it = list[i];
+  if (!it) return;
+  const sel = document.getElementById('sel-campus');
+  if (sel.value !== it.campus && index.campuses.includes(it.campus)) {
+    sel.value = it.campus;
+    await onCampusChange();
+  }
+  await navRoomDetail(it.campus, it.building, it.room);
+}
+
+// ── 现在第 N 节空教室 ──
+function buildingDisplay(campus, bkey) {
+  const meta = (index.buildingMeta?.[campus] || []).find(m => m.key === bkey);
+  return meta ? meta.display : bkey;
+}
+async function renderNowCard() {
+  const card = document.getElementById('now-card');
+  if (!card || !index) return;
+  const today = todayStr();
+  if (!Array.isArray(index.dates) || !index.dates.includes(today)) {
+    card.style.display = 'none'; nowCardSlot = null; return;
+  }
+  const slot = nowSlot();
+  if (!slot) { card.style.display = 'none'; nowCardSlot = null; return; }
+  const campus = currentCampus();
+  let data;
+  try { data = await loadDate(today); } catch (e) { card.style.display = 'none'; return; }
+  if (!data || !data[campus]) { card.style.display = 'none'; nowCardSlot = null; return; }
+  const byBld = [];
+  let total = 0;
+  for (const [bld, rooms] of Object.entries(data[campus])) {
+    let n = 0;
+    for (const periods of Object.values(rooms || {})) {
+      if (Array.isArray(periods) && periods.includes(slot.period)) n++;
+    }
+    if (n) { byBld.push({ bld, n }); total += n; }
+  }
+  byBld.sort((a, b) =>
+    (b.n - a.n) || buildingDisplay(campus, a.bld).localeCompare(buildingDisplay(campus, b.bld), 'zh'));
+  const top = byBld.slice(0, 3);
+  const startText = slot.time.split('-')[0] || '';
+  const isNow = slot.state === 'now';
+  const title = isNow ? `现在第 ${slot.period} 节` : `下一节：第 ${slot.period} 节`;
+  const sub = isNow
+    ? `${esc(campus)}校区 · ${total} 间教室这一节有空`
+    : `${esc(campus)}校区 · ${esc(startText)} 开始，这一节 ${total} 间教室有空`;
+  let h = `<div class="now-kicker">${isNow ? '今天 · 现在' : `今天 · ${esc(startText)} 开始`}</div>
+    <div class="now-title">${esc(title)}<span>${esc(slot.time)}</span></div>
+    <div class="now-sub">${total ? sub : `${esc(campus)}校区 · 这一节暂时没有空教室`}</div>`;
+  if (top.length) {
+    h += `<div class="now-blds">` + top.map(x =>
+      `<span class="now-chip">${esc(buildingDisplay(campus, x.bld))} ${x.n} 间</span>`
+    ).join('') + `</div>`;
+  }
+  h += `<button class="now-go" onclick="gotoNowPeriod()">查看第 ${slot.period} 节全部空教室</button>`;
+  card.innerHTML = h;
+  card.style.display = '';
+  nowCardSlot = slot;
+}
+async function gotoNowPeriod() {
+  const today = todayStr();
+  if (!index.dates.includes(today)) return;
+  if (selDate !== today) pickDate(today);
+  const slot = nowSlot();
+  if (!slot) return;
+  switchMode('room');
+  const pSel = document.getElementById('sel-period');
+  const bSel = document.getElementById('sel-building-room');
+  if (pSel) pSel.value = String(slot.period);
+  if (bSel) bSel.value = '';
+  await queryFreeRooms();
+  const res = document.getElementById('results');
+  if (res && res.scrollIntoView) res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // 最长连续空闲段：这才是用户真正关心的（"我能在这儿待几节"）
@@ -1126,16 +1351,27 @@ function renderFreshness(today, firstDate, lastDate, totalDays) {
     msg = `已覆盖今天 · 共 ${totalDays} 天（${firstDate} ~ ${lastDate}）`;
   }
 
-  // 若导出脚本提供了抓取时间戳，追加「最后更新」信息
+  // generated_at 是真正的抓取时间；updated 只是数据覆盖的最后一天，别混用
   if (index && index.generated_at) {
-    const gen = String(index.generated_at).slice(0, 10);
-    const days = Math.floor((Date.now() - new Date(index.generated_at).getTime()) / 864e5);
-    if (days >= 7) {
-      ok = false;
-      msg += ` · 已 ${days} 天未更新（最后 ${gen}）`;
+    const genDate = new Date(index.generated_at);
+    const p = n => String(n).padStart(2, '0');
+    const genText = isNaN(genDate.getTime()) ? null
+      : `${genDate.getFullYear()}-${p(genDate.getMonth() + 1)}-${p(genDate.getDate())} ${p(genDate.getHours())}:${p(genDate.getMinutes())}`;
+    if (genText) {
+      const ageH = Math.max(0, (Date.now() - genDate.getTime()) / 3600000);
+      if (ageH >= 36) {
+        ok = false;
+        msg += ` · 数据已 ${Math.floor(ageH / 24)} 天未更新（最后 ${genText}）`;
+      } else if (ageH >= 1) {
+        msg += ` · 最后更新 ${genText}（${Math.floor(ageH)} 小时前）`;
+      } else {
+        msg += ` · 最后更新 ${genText}`;
+      }
     } else {
-      msg += ` · 最后更新 ${gen}`;
+      msg += ' · 抓取时间无法解析（旧版导出）';
     }
+  } else {
+    msg += ' · 抓取时间未记录（旧版导出）';
   }
 
   txt.textContent = msg;
@@ -1233,7 +1469,7 @@ async function init() {
   const allDates = index.dates || [];
   const firstDate = allDates[0] || '';
   const lastDate = allDates[allDates.length - 1] || index.updated || '';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayStr();
 
   document.getElementById('update-time').textContent = `覆盖 ${firstDate} ~ ${lastDate}`;
 
@@ -1242,11 +1478,12 @@ async function init() {
   // 更新检测：与上次访问记录的覆盖终点比对
   (function checkUpdate() {
     try {
+      const fingerprint = `${lastDate}|${index.generated_at || ''}`;
       const last = localStorage.getItem('tust_data_updated');
-      if (last && last !== lastDate) {
+      if (last && last !== fingerprint) {
         document.getElementById('badge-update').style.display = '';
       }
-      localStorage.setItem('tust_data_updated', lastDate);
+      localStorage.setItem('tust_data_updated', fingerprint);
     } catch(e) { /* localStorage may be blocked */ }
   })();
 
@@ -1267,6 +1504,9 @@ async function init() {
 
   // M2 全局搜索：输入即搜（防抖 200ms），回车直达第一个结果
   const gi = document.getElementById('inp-global');
+  gi.onfocus = function() {
+    if (!searchIdx) loadSearch().catch(() => {});
+  };
   gi.oninput = function() {
     clearTimeout(this._t);
     const v = this.value;
@@ -1293,6 +1533,13 @@ async function init() {
   if (mode === 'browse' && !deep) await navBuildings();
 
   _ready = true;
+  renderSavedRooms();
+  await renderNowCard();
+  if (!window.__nowCardTimer) {
+    window.__nowCardTimer = setInterval(() => {
+      if (document.visibilityState !== 'hidden') renderNowCard();
+    }, 60000);
+  }
 }
 
 async function consumeDeepLink() {
@@ -1373,7 +1620,7 @@ function shiftDate(dir) {
 }
 
 function goToday() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayStr();
   if (index.dates.includes(today)) {
     pickDate(today);
   } else {
@@ -1434,6 +1681,7 @@ async function onCampusChange() {
   if (_ready && mode === 'browse') { navStack = []; await renderBuildings(); }
   const q = document.getElementById('inp-global');
   if (q && q.value.trim()) doGlobalSearch();
+  if (_ready) renderNowCard();
 }
 
 // ═══════════════════════════════════════
@@ -1737,7 +1985,18 @@ async function queryClassroomSlots() {
 // Service Worker
 // ═══════════════════════════════════════
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const registerSW = () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  };
+  registerSW();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    navigator.serviceWorker.getRegistration().then(reg => {
+      if (reg) reg.update().catch(() => {});
+    }).catch(() => {});
+  });
 }
 
 init();

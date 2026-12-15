@@ -1,13 +1,12 @@
-"""一键全自动更新 — 等待 URP 登录后自动爬取全学期
+"""一键全自动更新 — 等待 URP 登录后执行每日刷新
 
 流程:
 1. 拉起专用 CDP Edge(若未运行)
 2. 打开 URP 登录页,置前
 3. 每 5 秒轮询登录状态(最多等 30 分钟)
-4. 检测到登录成功 → 调用 crawler 爬全学期 40 天(双校区自动发现)
-5. 导出静态 JSON → git commit + push → Pages 自动刷新
+4. 检测到登录成功 → 调用 daily_update.py（刷新今天起 7 天 → 校验 → 导出 → 推送）
 
-用法: py -3.14 wait_and_crawl.py
+用法: py -3 wait_and_crawl.py
 """
 import subprocess
 import sys
@@ -77,61 +76,12 @@ def main():
 
         browser.close()
 
-    # ── 爬取全学期 40 天 ──
-    log("[爬取] 自动边界探测：从今天爬到连续无数据(学期结束)即停(双校区)...")
-    r = subprocess.run(
-        [sys.executable, "crawler_playwright.py", "--auto"],
-        capture_output=True, text=True,
-    )
-    tail = (r.stdout or "").strip().splitlines()[-5:]
-    for line in tail:
-        log(f"  {line}")
+    # ── 登录完成后交给每日更新脚本：刷新今天起 7 天 → 校验 → 导出 → 推送 ──
+    log("[更新] 登录成功，交由 daily_update.py 执行每日刷新...")
+    r = subprocess.run([sys.executable, "daily_update.py", "--days", "7"])
     if r.returncode != 0:
-        log(f"[错误] 爬取失败 exit={r.returncode}")
-        for line in (r.stderr or "").strip().splitlines()[-5:]:
-            log(f"  {line}")
-        sys.exit(1)
-
-    # ── 导出 ──
-    log("[导出] SQLite → 静态 JSON...")
-    r = subprocess.run([sys.executable, "export_static.py"], capture_output=True, text=True)
-    for line in (r.stdout or "").strip().splitlines()[-8:]:
-        log(f"  {line}")
-
-    # ── 提交推送 ──
-    log("[推送] git commit + push main...")
-    subprocess.run(["git", "add", "static/"], capture_output=True)
-    c = subprocess.run(
-        ["git", "commit", "-m", f"auto: 空闲教室全学期数据 {datetime.now():%Y-%m-%d}"],
-        capture_output=True, text=True,
-    )
-    if "nothing to commit" in (c.stdout + c.stderr):
-        log("[推送] 数据无变化,跳过提交")
-    else:
-        pr = subprocess.run(["git", "push", "origin", "main"], capture_output=True, text=True)
-        if pr.returncode != 0:
-            log(f"[错误] push main 失败: {(pr.stderr or '')[:200]}")
-            sys.exit(1)
-        log("[推送] main 已推送")
-
-    # ── 更新 GitHub Pages (gh-pages 仅存静态快照, force 推送安全) ──
-    log("[推送] 拆分 static 子树并更新 GitHub Pages...")
-    sp = subprocess.run(
-        ["git", "subtree", "split", "--prefix=static", "HEAD"],
-        capture_output=True, text=True,
-    )
-    sha = sp.stdout.strip()
-    if sha:
-        gpr = subprocess.run(
-            ["git", "push", "origin", f"{sha}:refs/heads/gh-pages", "--force"],
-            capture_output=True, text=True,
-        )
-        if gpr.returncode != 0:
-            log(f"[警告] gh-pages 推送失败: {(gpr.stderr or '')[:200]}")
-        else:
-            log("[推送] GitHub Pages 已更新, 手机端 1-2 分钟内生效")
-    else:
-        log("[警告] subtree split 失败, 未更新 Pages")
+        log(f"[错误] daily_update.py 失败 exit={r.returncode}")
+        sys.exit(r.returncode)
 
     log("=== 全部完成! 手机访问: https://huanweide.github.io/tust-classroom/ ===")
 
