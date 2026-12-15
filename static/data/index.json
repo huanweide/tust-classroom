@@ -178,6 +178,7 @@
       "C",
       "E",
       "F",
+      "YS实验中心",
       "主楼D区",
       "大活",
       "学院教室（虚拟）",
@@ -207,8 +208,9 @@
     "13": "21:20-22:05"
   },
   "updated": "2027-01-20",
-  "school": "天津科技大学",
+  "generated_at": "2026-12-15T17:56:00",
   "default_campus": "泰达",
+  "school": "天津科技大学",
   "source": "数据来源：天津科技大学 URP 教务系统（非官方工具）",
   "buildingMeta": {
     "泰达": [
@@ -479,8 +481,8 @@
         "key": "E",
         "display": "E",
         "tier": "main",
-        "sort": 970,
-        "roomCount": 30,
+        "sort": 969,
+        "roomCount": 31,
         "skipList": false,
         "isStepBld": false
       },
@@ -496,6 +498,15 @@
       {
         "key": "18-",
         "display": "18号楼",
+        "tier": "main",
+        "sort": 984,
+        "roomCount": 16,
+        "skipList": false,
+        "isStepBld": false
+      },
+      {
+        "key": "YS实验中心",
+        "display": "YS实验中心",
         "tier": "main",
         "sort": 984,
         "roomCount": 16,
