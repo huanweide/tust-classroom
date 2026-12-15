@@ -1,6 +1,8 @@
 """每日刷新测试：覆盖旧日期、不删历史、空数据要报警"""
 from datetime import date, datetime, timedelta
+
 from conftest import FakeUrpPage
+
 from campusfree.model import Room
 from campusfree.refresh import planned_dates, refresh_days
 
