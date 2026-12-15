@@ -329,6 +329,32 @@ const fallback = await page.locator('#panel-browse').innerText();
 ok('无效深链退回楼栋列表', /校区|其他场所/.test(fallback) && !/不存在的教室xyz/.test(fallback),
   fallback.slice(0, 100));
 
+// ── 15. 最近查看 / 收藏：刷新后仍可直达 ──
+console.log('[15] 最近查看与收藏');
+await page.goto(BASE + '/index.html?room=9-16', { waitUntil: 'networkidle' });
+await page.waitForSelector('#panel-browse .tl-cell', { timeout: 15000 });
+await page.evaluate(() => {
+  localStorage.removeItem('tust_fav_rooms');
+  localStorage.removeItem('tust_recent_rooms');
+});
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('#panel-browse .tl-cell', { timeout: 15000 });
+const favBtn = page.getByRole('button', { name: '☆ 收藏' });
+ok('教室详情有收藏按钮', await favBtn.count() === 1);
+await favBtn.click();
+await page.waitForTimeout(200);
+ok('点击后显示已收藏', await page.getByRole('button', { name: '★ 已收藏' }).count() === 1);
+ok('收藏写入本地存储', await page.evaluate(() => JSON.parse(localStorage.getItem('tust_fav_rooms') || '[]').length === 1));
+ok('最近查看写入本地存储', await page.evaluate(() => JSON.parse(localStorage.getItem('tust_recent_rooms') || '[]').length >= 1));
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('#panel-browse .tl-cell', { timeout: 15000 });
+ok('刷新后收藏仍显示', await page.locator('#saved-box .saved-chip.fav').count() === 1);
+await page.locator('#saved-box .saved-chip.fav').first().click();
+await page.waitForSelector('#panel-browse .tl-cell', { timeout: 15000 });
+ok('点击收藏可直达教室详情', /16阶梯/.test(await page.locator('#panel-browse').innerText()));
+await page.getByRole('button', { name: '★ 已收藏' }).click();
+ok('可取消收藏', await page.evaluate(() => JSON.parse(localStorage.getItem('tust_fav_rooms') || '[]').length === 0));
+
 // ── 14. M4 美化效果断言 ──
 console.log('[14] 美化显示');
 await page.goto(BASE + '/index.html?room=9-16', { waitUntil: 'networkidle' });
