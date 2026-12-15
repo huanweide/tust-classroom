@@ -8,7 +8,7 @@
 [![TUST](https://img.shields.io/badge/天津科技大学-TUST-E85D1F)](https://www.tust.edu.cn/)
 [![License](https://img.shields.io/github/license/huanweide/tust-classroom)](LICENSE)
 [![CI](https://github.com/huanweide/tust-classroom/actions/workflows/ci.yml/badge.svg)](https://github.com/huanweide/tust-classroom/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/单元测试-102%20passed-brightgreen)](#-质量保障)
+[![Tests](https://img.shields.io/badge/单元测试-108%20passed-brightgreen)](#-质量保障)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![零后端](https://img.shields.io/badge/部署-纯静态%20Pages-blue?logo=github)](https://huanweide.github.io/tust-classroom/)
 [![在线访问](https://img.shields.io/badge/手机直接打开-天津科技大学-success)](https://huanweide.github.io/tust-classroom/)
@@ -26,6 +26,8 @@
 > `采集 → 去重 → 导出 → 发布`
 
 **天津科技大学（泰达 / 河西 双校区）已上线**：<https://huanweide.github.io/tust-classroom/>
+
+> 当前线上数据覆盖 130 天；手机浏览器可直接打开，也支持添加到主屏幕。数据抓取、静态导出和 Pages 部署均由 GitHub Actions 验收。
 
 [30 秒看懂](#-30-秒看懂) · [解决什么](#-这个项目解决什么) · [特性](#-特性--features) · [快速开始](#-快速开始--quick-start) · [命令行](#-命令行速查) · [架构](#-架构--architecture) · [接入你的学校](#-接入你自己的学校) · [路线图](#-路线图--roadmap) · [质量保障](#-质量保障) · [贡献](#-贡献) · [License](#-license)
 
@@ -74,7 +76,7 @@ $ 手机浏览器打开 huanweide.github.io/tust-classroom/
 | 换学校成本 | 从零重写 | 写一个适配器（约 150 行） |
 | 数据 pipeline | 各写各的，质量参差 | 统一的爬 → 存 → 导出 → 发布 |
 | 前端 | 多半没有，或很简陋 | 现成 PWA：可安装、可离线、手机优化 |
-| 测试 | 基本没有 | 102 项单元测试 + 真实浏览器端到端 |
+| 测试 | 基本没有 | 108 项单元测试 + 真实浏览器端到端 |
 | 契约校验 | 无 | `check` 命令提前查出适配器写漏了啥 |
 
 第一所支持的学校是**天津科技大学**，双校区、13 节次、已上线运行。
@@ -145,7 +147,7 @@ $ python -m campusfree schools
 
 ID          学校                  节次    默认校区      教务系统
 ------------------------------------------------------------------------------------------
-your-school        天津科技大学              13    校区 A        http://jwxt.example.edu.cn:46110
+your-school        天津科技大学              13    校区 A        https://jwxt.example.edu.cn/
 ```
 
 **`check` 示例输出（已脱敏）**：
@@ -153,7 +155,7 @@ your-school        天津科技大学              13    校区 A        http://
 ```
 $ python -m campusfree check --school your-school
 体检对象：天津科技大学
-  教务系统：http://jwxt.example.edu.cn:46110/student/teachingResources/freeClassroom/index
+  教务系统：https://jwxt.example.edu.cn/student/teachingResources/freeClassroom/index
   节次数量：13
   默认校区：校区 A
   浏览器  ：Microsoft Edge | exe=...\msedge.exe | profile=...\tust-classroom\edge-cdp-profile | port=9222
@@ -188,13 +190,13 @@ python refresh_crawl.py --repast 7   # 顺带重爬过去 7 天（修正历史�
 
 三条保护：① `--dry-run` 用 `mode=ro` 打开数据库，物理上写不进去 ② 默认不清理历史数据（`--prune-days N` 才清理）——线上 130 天是资产 ③ 爬完自校验，某天行数低于阈值立即报警。登录态失效时教务接口会返回空列表，**爬虫不报错但 DB 被清空却插不进新值**，这是最危险的静默数据丢失。
 
-### 每天自动更新（推荐）
+### 自动更新（推荐）
 
-每日任务只做「刷新今天起 7 天 → 逐日校验 → 导出 → 推送」：
+自动任务按配置刷新「今天起 N 天 → 逐日校验 → 导出 → 推送」。当前线上保留完整 130 天，生产抓取可按日或按月运行：
 
 ```bash
 py -3 daily_update.py --dry-run   # 只打印计划，不连浏览器
-py -3 daily_update.py             # 刷新今天起 7 天；校验通过才导出并推送
+py -3 daily_update.py             # 刷新今天起 N 天；校验通过才导出并推送
 py -3 daily_update.py --no-push   # 刷新并导出，但不提交/推送（排查用）
 ```
 
@@ -310,7 +312,7 @@ class YourSchoolAdapter(SchoolAdapter):
 
 - [x] 通用框架抽出（`campusfree/` 9 模块）
 - [x] 首个官方适配器：天津科技大学（双校区 / 13 节次 / 已上线）
-- [x] 102 项单元测试（原项目为零测试）
+- [x] 108 项单元测试（原项目为零测试）
 - [x] CI：Python 3.11 + 3.12 矩阵，ruff + pytest + CLI 冒烟 + 前端资源校验
 - [x] 导出安全闸门 + 只读体检模式
 - [ ] 招 3 个校外适配器 PR（当前仅 `your-school` 一所）
@@ -324,7 +326,7 @@ class YourSchoolAdapter(SchoolAdapter):
 
 | 类型 | 数量 | 怎么跑 |
 |------|------|--------|
-| 单元测试 | 102 项全绿 | `pytest` |
+| 单元测试 | 108 项全绿 | `pytest` |
 | 静态检查 | ruff 全绿 | `ruff check .` |
 | 语法编译 | 全绿 | `python -m compileall -q .` |
 | 适配器契约 | 每条命令可自检 | `python -m campusfree check --school your-school` |
@@ -341,7 +343,7 @@ class YourSchoolAdapter(SchoolAdapter):
 测试用一个「假教务页面」对象（`tests/conftest.py`）驱动整条流水线，所以**不需要浏览器、不需要校园网、不需要登录态**，CI 里就能全跑。
 
 ```
-102 passed in 7.29s
+108 passed
 ```
 
 ---
@@ -391,7 +393,7 @@ python keepalive.py --once                 # 照常可用
 │   └── cli.py             #   命令行
 ├── adapters/              # 各校适配器（新增学校只动这里）
 │   └── tust.py            #   天津科技大学
-├── tests/                 # 102 项单元测试
+├── tests/                 # 108 项单元测试
 ├── docs/
 │   ├── ADAPTER_GUIDE.md   #   30 分钟接入指南
 │   └── ARCHITECTURE.md    #   架构说明
