@@ -33,7 +33,7 @@ from campusfree.model import (
     periods_from_list,
 )
 
-BASE_URL = "http://jwxtxs.tust.edu.cn:46110"
+BASE_URL = "https://jwxtxs.tust.edu.cn"
 
 # TUST 13 节次时间表
 PERIODS = periods_from_list([
@@ -58,7 +58,7 @@ class TustAdapter(SchoolAdapter):
             school_name="天津科技大学",
             base_url=BASE_URL,
             periods=PERIODS,
-            entry_path="/student/teachingResources/freeClassroom/index",
+            entry_path="/index",
             default_campus="泰达",
             campus_order=["泰达", "河西"],
             source_note="数据来源：天津科技大学 URP 教务系统（非官方工具）",

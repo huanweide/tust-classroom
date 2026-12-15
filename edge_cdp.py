@@ -20,7 +20,7 @@ EDGE_USER_DATA = os.path.expandvars(
     r"%LOCALAPPDATA%\tust-classroom\edge-cdp-profile"
 )
 EDGE_EXE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-URP_LOGIN_URL = "http://jwxtxs.tust.edu.cn:46110"
+URP_LOGIN_URL = "https://jwxtxs.tust.edu.cn/index"
 DEBUG_PORT = 9222
 # 明确用 IPv4 回环地址,避免 Playwright(Node) 把 localhost 解析到 ::1 导致连不上
 CDP_ENDPOINT = f"http://127.0.0.1:{DEBUG_PORT}"

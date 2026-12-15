@@ -19,7 +19,7 @@ start "" "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" ^
   --user-data-dir="%PROFILE%" ^
   --no-first-run ^
   --no-default-browser-check ^
-  "http://jwxtxs.tust.edu.cn:46110"
+  "https://jwxtxs.tust.edu.cn/index"
 
 echo.
 echo ✅ Edge 已打开,请在窗口里登录 URP 教务系统

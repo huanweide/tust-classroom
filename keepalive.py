@@ -34,7 +34,7 @@ def _request_stop(signum, frame):
 signal.signal(signal.SIGINT, _request_stop)
 signal.signal(signal.SIGTERM, _request_stop)
 
-URP_BASE = "http://jwxtxs.tust.edu.cn:46110"
+URP_BASE = "https://jwxtxs.tust.edu.cn"
 PING_INTERVAL = 25 * 60  # 25 分钟
 LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "keepalive.log")
 

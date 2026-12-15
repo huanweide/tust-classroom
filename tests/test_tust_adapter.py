@@ -15,7 +15,7 @@ def test_profile_values(tust_adapter):
     p = tust_adapter.profile
     assert p.school_id == "tust"
     assert p.school_name == "天津科技大学"
-    assert p.base_url == "http://jwxtxs.tust.edu.cn:46110"
+    assert p.base_url == "https://jwxtxs.tust.edu.cn"
     assert len(p.periods) == 13
     assert p.periods[1] == "08:20-09:05"
     assert p.periods[13] == "21:20-22:05"
@@ -120,7 +120,7 @@ def test_login_detection(tust_adapter):
         def __init__(self, url):
             self.url = url
 
-    assert tust_adapter.is_logged_in(P("http://jwxtxs.tust.edu.cn:46110/x")) is True
+    assert tust_adapter.is_logged_in(P("https://jwxtxs.tust.edu.cn/x")) is True
     assert tust_adapter.is_logged_in(P("http://authserver.tust.edu.cn/login")) is False
     assert "jwxtxs" in tust_adapter.login_hint()
 
