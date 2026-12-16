@@ -96,16 +96,22 @@ def test_favorites_are_one_scrollable_row_and_reorderable(page):
     assert after != before, "拖动后收藏顺序没变"
 
 
-def test_favorites_row_ends_with_github_index(page):
-    """收藏横排末尾是 GitHub 入口，不在每个收藏后面堆按钮。"""
+def test_github_index_sits_at_page_end(page):
+    """GitHub 入口在整个界面末尾的署名行，不塞进收藏横排。"""
     seed(page, "tust_fav_rooms", [room_item(i) for i in range(1, 4)])
-    row = saved_row(page, "收藏")
-    link = row.locator("a.github-index")
-    assert link.count() == 1, "收藏排末尾缺 GitHub 入口"
+    assert saved_row(page, "收藏").locator("a.github-index").count() == 0, "GitHub 不该在收藏排里"
+
+    link = page.locator(".footer a.github-index")
+    assert link.count() == 1, "页尾缺 GitHub 入口"
     assert "github.com/huanweide/tust-classroom" in (link.get_attribute("href") or "")
-    assert row.evaluate(
-        "el => el.lastElementChild && el.lastElementChild.classList.contains('github-index')"
-    ), "GitHub 入口不在横排最后"
+    assert page.evaluate(
+        """() => {
+          const brand = document.querySelector('.footer .brand');
+          const gh = document.querySelector('a.github-index');
+          return !!(brand && gh && brand.contains(gh));
+        }"""
+    ), "GitHub 不在署名行（页面末尾）"
+    assert page.locator(".footer .notes a[href='https://github.com/huanweide/tust-classroom']").count() == 0, "页尾源码链接重复"
 
 
 def test_install_hint_sits_below_results_and_appears_only_once(page):
