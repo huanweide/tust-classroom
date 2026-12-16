@@ -383,7 +383,13 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
 }
 .saved-chip:hover { border-color: var(--primary-border); background: var(--primary-light); color: var(--primary); }
 .saved-chip.fav { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
-.saved-chip.del { padding: 5px 7px; color: var(--text-muted); }
+/* 收藏排末尾的 GitHub 入口：低调、不抢收藏的位置 */
+.github-index {
+  flex: none; white-space: nowrap; text-decoration: none;
+  font-size: 11.5px; padding: 5px 7px; color: var(--text-muted);
+  border: 1px dashed var(--border); border-radius: 6px; transition: all 0.15s;
+}
+.github-index:hover { color: var(--primary); border-color: var(--primary-border); background: var(--primary-light); }
 
 /* Footer · 三项说明 */
 .footer .notes { margin-top: 14px; text-align: left; display: inline-block; font-size: 11.5px; line-height: 2; max-width: 100%; }
@@ -1061,7 +1067,7 @@ function renderSavedRooms() {
     `<button class="saved-chip ${cls || ''}" onclick="openSavedRoom('${kind}',${i})">${esc(it.label || `${it.building} · ${it.room}`)}</button>`;
   let h = '';
   if (favs.length) {
-    // 一横排：每个收藏是一枚可拖动的芯片，× 紧随其后但不参与拖动
+    // 一横排：收藏芯片可拖动换位；删除走教室详情里的「已收藏」按钮
     h += `<div class="saved-row fav-row"><span class="saved-label">收藏</span>`;
     favs.forEach((it, i) => {
       h += `<button class="saved-chip fav" draggable="true" data-fav-i="${i}"
@@ -1071,8 +1077,8 @@ function renderSavedRooms() {
               ondragleave="favDragLeave(event)"
               ondrop="favDrop(event,${i})"
               ondragend="favDragEnd(event)">${esc(it.label || `${it.building} · ${it.room}`)}</button>`;
-      h += `<button class="saved-chip del" title="取消收藏" onclick="removeFavorite(${i})">×</button>`;
     });
+    h += `<a class="github-index" href="https://github.com/huanweide/tust-classroom" target="_blank" rel="noopener" title="源码与更新">GitHub ↗</a>`;
     h += `</div>`;
   }
   if (recents.length) {
@@ -1126,15 +1132,6 @@ function toggleFavCurrent() {
   }
   renderSavedRooms();
   renderRoomDetail();
-}
-function removeFavorite(i) {
-  const list = loadSavedList(FAV_KEY);
-  if (i < 0 || i >= list.length) return;
-  list.splice(i, 1);
-  saveSavedList(FAV_KEY, list);
-  renderSavedRooms();
-  const top = navStack[navStack.length - 1];
-  if (top && top.level === 'room') renderRoomDetail();
 }
 async function openSavedRoom(kind, i) {
   const list = loadSavedList(kind === 'fav' ? FAV_KEY : RECENT_KEY);

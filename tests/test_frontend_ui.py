@@ -78,11 +78,12 @@ def test_recent_rooms_keep_only_three(page):
 
 
 def test_favorites_are_one_scrollable_row_and_reorderable(page):
-    """收藏只占一横排，可横向延展，拖动能交换位置。"""
+    """收藏只占一横排，可横向延展，拖动能交换位置，行内不挂删除按钮。"""
     seed(page, "tust_fav_rooms", [room_item(i) for i in range(1, 4)])
     row = saved_row(page, "收藏")
-    chips = row.locator(".saved-chip:not(.del)")
+    chips = row.locator(".saved-chip.fav")
     assert chips.count() == 3
+    assert row.locator(".saved-chip.del").count() == 0, "收藏芯片后面不该有删除按钮"
 
     boxes = [chips.nth(i).bounding_box() for i in range(3)]
     assert len({round(b["y"]) for b in boxes}) == 1, "收藏换行了，不是一横排"
@@ -93,6 +94,18 @@ def test_favorites_are_one_scrollable_row_and_reorderable(page):
     page.wait_for_timeout(200)
     after = [chips.nth(i).inner_text() for i in range(3)]
     assert after != before, "拖动后收藏顺序没变"
+
+
+def test_favorites_row_ends_with_github_index(page):
+    """收藏横排末尾是 GitHub 入口，不在每个收藏后面堆按钮。"""
+    seed(page, "tust_fav_rooms", [room_item(i) for i in range(1, 4)])
+    row = saved_row(page, "收藏")
+    link = row.locator("a.github-index")
+    assert link.count() == 1, "收藏排末尾缺 GitHub 入口"
+    assert "github.com/huanweide/tust-classroom" in (link.get_attribute("href") or "")
+    assert row.evaluate(
+        "el => el.lastElementChild && el.lastElementChild.classList.contains('github-index')"
+    ), "GitHub 入口不在横排最后"
 
 
 def test_install_hint_sits_below_results_and_appears_only_once(page):
