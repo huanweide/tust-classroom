@@ -354,10 +354,9 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
 .install-bar {
   display: none; align-items: center; gap: 10px;
   background: var(--card); border: 1px solid var(--primary-border);
-  border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+  border-radius: var(--radius); padding: 12px 14px; margin: 16px 0 0;
 }
 .install-bar .txt { flex: 1; font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
-.install-bar .txt b { color: var(--text); font-weight: 600; }
 .install-bar button {
   flex-shrink: 0; font-family: inherit; font-size: 12.5px; font-weight: 600;
   cursor: pointer; border-radius: 6px; padding: 7px 13px; transition: all 0.15s;
@@ -370,6 +369,12 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
 /* 最近查看 / 收藏 */
 .saved-box { display: none; margin-bottom: 12px; }
 .saved-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+/* 收藏只占一横排：不换行，横向滚动延展 */
+.saved-row.fav-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.saved-row.fav-row::-webkit-scrollbar { display: none; }
+.saved-chip.fav { cursor: grab; }
+.saved-chip.fav:active { cursor: grabbing; }
+.saved-chip.fav.drag-over { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-border); }
 .saved-label { font-size: 11.5px; color: var(--text-muted); flex: none; min-width: 48px; }
 .saved-chip {
   font-family: inherit; font-size: 12px; padding: 5px 9px; border-radius: 6px;
@@ -407,13 +412,6 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
   <!-- Data Freshness -->
   <div class="status-bar ok" id="status-bar" style="display:none">
     <span class="dot"></span><span id="status-text"></span>
-  </div>
-
-  <!-- PWA Install Prompt -->
-  <div class="install-bar" id="install-bar">
-    <div class="txt"><b>装到手机桌面</b>，像 App 一样一点就开，不用每次找链接。</div>
-    <button class="go" id="install-go">添加</button>
-    <button class="no" id="install-no">暂不</button>
   </div>
 
   <!-- Campus -->
@@ -509,30 +507,25 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--prim
   <!-- Results -->
   <div id="results"></div>
 
+  <!-- PWA Install Prompt · 页面下方，只提示一次 -->
+  <div class="install-bar" id="install-bar">
+    <div class="txt">装到桌面，一点就开。</div>
+    <button class="go" id="install-go">添加</button>
+    <button class="no" id="install-no">不用</button>
+  </div>
+
   <!-- Footer -->
   <div class="footer">
     <div class="badges">
-      <span class="badge">URP 教务系统</span>
-      <span class="badge">泰达 + 河西</span>
-      <span class="badge">PWA 可安装</span>
       <span class="badge" id="badge-update" style="display:none;background:#FEF3C7;border-color:#FCD34D;color:#B45309;cursor:pointer;" onclick="location.reload()">有新数据 · 点击刷新</span>
     </div>
 
-    <div style="margin-top:10px;">
-      <a href="https://github.com/huanweide/tust-classroom" target="_blank" rel="noopener">源码仓库</a> ·
-      <a href="https://github.com/huanweide/tust-classroom/releases" target="_blank" rel="noopener">发行版</a> ·
-      <a href="https://github.com/huanweide/tust-classroom/archive/gh-pages.zip">下载离线版</a>
-    </div>
-
     <div class="notes">
-      <div class="n"><b>1 · 作者</b>　<a href="https://github.com/huanweide" target="_blank" rel="noopener">ReTri</a></div>
-      <div class="n"><b>2 · 开源</b>　<a href="https://github.com/huanweide/tust-classroom" target="_blank" rel="noopener">huanweide/tust-classroom</a> · <a href="https://github.com/huanweide/tust-classroom/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 欢迎 Star / Fork</div>
-      <div class="n"><b>3 · 数据</b>　数据来自天津科技大学 URP 教务系统，本工具<b>非官方</b>；课程与教室安排可能临时调整，请以教务处通知为准</div>
+      <div class="n"><a href="https://github.com/huanweide/tust-classroom" target="_blank" rel="noopener">源码</a> · <a href="https://github.com/huanweide/tust-classroom/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a></div>
+      <div class="n">数据来自学校 URP 教务系统，非官方，以教务处通知为准。</div>
     </div>
 
-    <div class="brand">
-      © 2026 ReTri · 天津科技大学空闲教室查询（泰达 &amp; 河西）
-    </div>
+    <div class="brand">© 2026 ReTri · 天津科技大学空闲教室查询</div>
   </div>
 
 </div>
@@ -1050,7 +1043,7 @@ function roomKeyOf(it) { return [it.campus, it.building, it.room].join('|'); }
 function rememberRecentRoom(it) {
   const list = loadSavedList(RECENT_KEY).filter(x => x && roomKeyOf(x) !== roomKeyOf(it));
   list.unshift({ campus: it.campus, building: it.building, room: it.room, label: it.label });
-  saveSavedList(RECENT_KEY, list.slice(0, 8));
+  saveSavedList(RECENT_KEY, list.slice(0, 3));
 }
 function isFavoriteRoom(it) {
   return loadSavedList(FAV_KEY).some(x => x && roomKeyOf(x) === roomKeyOf(it));
@@ -1059,7 +1052,8 @@ function renderSavedRooms() {
   const box = document.getElementById('saved-box');
   if (!box) return;
   const favs = loadSavedList(FAV_KEY).filter(x => x && x.campus && x.building && x.room);
-  const recents = loadSavedList(RECENT_KEY).filter(x => x && x.campus && x.building && x.room);
+  // 旧存档可能存过 8 条；读侧也只放前 3 条，避免历史数据漏出来
+  const recents = loadSavedList(RECENT_KEY).filter(x => x && x.campus && x.building && x.room).slice(0, 3);
   if (!favs.length && !recents.length) {
     box.style.display = 'none'; box.innerHTML = ''; return;
   }
@@ -1067,9 +1061,16 @@ function renderSavedRooms() {
     `<button class="saved-chip ${cls || ''}" onclick="openSavedRoom('${kind}',${i})">${esc(it.label || `${it.building} · ${it.room}`)}</button>`;
   let h = '';
   if (favs.length) {
-    h += `<div class="saved-row"><span class="saved-label">收藏</span>`;
+    // 一横排：每个收藏是一枚可拖动的芯片，× 紧随其后但不参与拖动
+    h += `<div class="saved-row fav-row"><span class="saved-label">收藏</span>`;
     favs.forEach((it, i) => {
-      h += chip(it, 'fav', i, 'fav');
+      h += `<button class="saved-chip fav" draggable="true" data-fav-i="${i}"
+              onclick="openSavedRoom('fav',${i})"
+              ondragstart="favDragStart(event,${i})"
+              ondragover="favDragOver(event)"
+              ondragleave="favDragLeave(event)"
+              ondrop="favDrop(event,${i})"
+              ondragend="favDragEnd(event)">${esc(it.label || `${it.building} · ${it.room}`)}</button>`;
       h += `<button class="saved-chip del" title="取消收藏" onclick="removeFavorite(${i})">×</button>`;
     });
     h += `</div>`;
@@ -1082,6 +1083,34 @@ function renderSavedRooms() {
   box.innerHTML = h;
   box.style.display = 'block';
 }
+// 收藏横排拖动换位：只改顺序，不新增/删除收藏
+let favDragFrom = null;
+function favDragStart(e, i) {
+  favDragFrom = i;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', String(i)); } catch (err) {}
+}
+function favDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.classList.add('drag-over');
+}
+function favDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function favDragEnd(e) { e.currentTarget.classList.remove('drag-over'); favDragFrom = null; }
+function favDrop(e, i) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const from = favDragFrom;
+  favDragFrom = null;
+  if (from === null || from === undefined || from === i) return;
+  const list = loadSavedList(FAV_KEY);
+  if (from < 0 || from >= list.length || i < 0 || i >= list.length) return;
+  const [item] = list.splice(from, 1);
+  list.splice(i, 0, item);
+  saveSavedList(FAV_KEY, list);
+  renderSavedRooms();
+}
+
 function toggleFavCurrent() {
   if (!currentRoomView) return;
   const list = loadSavedList(FAV_KEY);
@@ -1282,28 +1311,28 @@ function renderFreshness(today, firstDate, lastDate, totalDays) {
   const btnNo = document.getElementById('install-no');
   if (!bar || !btnGo || !btnNo) return;
 
-  // 已安装（独立窗口）或用户已拒绝过 → 不打扰
+  // 已安装（独立窗口）、提示过或拒绝过 → 不再打扰
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
-  try { if (localStorage.getItem('tust_install_dismissed')) return; } catch (e) {}
+  try {
+    if (localStorage.getItem('tust_install_dismissed') || localStorage.getItem('tust_install_shown')) return;
+  } catch (e) {}
+
+  // 一出现就记住：整站只提示一次
+  const show = () => {
+    bar.style.display = 'flex';
+    try { localStorage.setItem('tust_install_shown', '1'); } catch (e) {}
+  };
 
   const dismiss = () => {
     bar.style.display = 'none';
     try { localStorage.setItem('tust_install_dismissed', '1'); } catch (e) {}
   };
 
-  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-
   let deferred = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferred = e;
-    const txt = bar.querySelector('.txt');
-    if (txt) {
-      txt.innerHTML = isMobile
-        ? '<b>装到手机桌面</b>，像 App 一样一点就开，不用每次找链接。'
-        : '<b>装到桌面</b>，像 App 一样一点就开，不用每次找链接。';
-    }
-    bar.style.display = 'flex';
+    show();
   });
 
   // iOS Safari 不支持 beforeinstallprompt，改为文字引导
@@ -1311,19 +1340,18 @@ function renderFreshness(today, firstDate, lastDate, totalDays) {
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isHuawei = /HuaweiBrowser|HUAWEI/i.test(navigator.userAgent);
   if (isIOS) {
-    bar.querySelector('.txt').innerHTML =
-      '<b>装到手机桌面</b>：点底部「分享」→「添加到主屏幕」，之后像 App 一样一点就开。';
+    bar.querySelector('.txt').textContent = '装到桌面：分享 → 添加到主屏幕。';
     btnGo.style.display = 'none';
-    setTimeout(() => { if (bar.style.display !== 'flex') bar.style.display = 'flex'; }, 2500);
+    setTimeout(() => { if (bar.style.display !== 'flex') show(); }, 2500);
   } else if (isAndroid) {
     // 华为浏览器等环境可能不发 beforeinstallprompt，保留菜单安装兜底。
     setTimeout(() => {
       if (bar.style.display === 'flex' || deferred) return;
-      bar.querySelector('.txt').innerHTML = isHuawei
-        ? '<b>装到手机桌面</b>：点浏览器菜单「⋮」→「添加到主屏幕」，以后像 App 一样打开。'
-        : '<b>装到手机桌面</b>：点浏览器菜单「⋮」→「安装应用」或「添加到主屏幕」。';
+      bar.querySelector('.txt').textContent = isHuawei
+        ? '装到桌面：菜单 → 添加到主屏幕。'
+        : '装到桌面：菜单 → 安装应用。';
       btnGo.style.display = 'none';
-      bar.style.display = 'flex';
+      show();
     }, 2500);
   }
 
