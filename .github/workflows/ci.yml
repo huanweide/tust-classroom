@@ -26,6 +26,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
+      # test_frontend_ui.py 会 chromium.launch(headless=True) 起真浏览器做前端断言。
+      # playwright 的 pip 包本身不含浏览器二进制，且不随版本安装；每次升级 revision
+      # 都会变（如 1259→1260），CI 缓存里没有对应二进制就 5 errors 全灭。
+      # 显式 install 让浏览器版本与已装的 playwright 包严格对齐，根治版本漂移。
+      - name: 安装 Playwright 浏览器
+        run: python -m playwright install chromium --with-deps
+
       - name: 语法编译检查
         run: python -m compileall -q .
 
